@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0e1a">
+<title>ניהול פיננסי</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a;--surface:#111827;--surface2:#1a2235;--border:#1e2d45;
+  --blue:#3b82f6;--green:#10b981;--gold:#f59e0b;--purple:#8b5cf6;--red:#ef4444;
+  --gd:#0064dc; /* Dropbox blue */
+  --text:#e2e8f0;--muted:#64748b;--dim:#94a3b8;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  --tap:48px;--radius:18px;--radius-sm:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{height:100%;overflow-x:hidden;}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100%;direction:rtl;overflow-x:hidden;overscroll-behavior:none;padding-top:var(--sat);padding-bottom:var(--sab);}
+
+/* ===== HEADER ===== */
+header{background:linear-gradient(135deg,#0f172a,#1e293b);border-bottom:1px solid var(--border);padding:11px 14px 10px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;gap:8px;}
+header h1{font-size:1.05rem;font-weight:800;letter-spacing:-.3px;white-space:nowrap;}
+header h1 span{color:var(--blue);}
+.hdr-right{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.hdr-date{color:var(--muted);font-size:0.65rem;line-height:1.4;text-align:left;}
+
+/* SYNC PILL */
+.sync-pill{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:20px;border:1px solid;font-size:.7rem;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;font-family:'Heebo',sans-serif;min-height:32px;}
+.sync-pill.idle  {background:rgba(66,133,244,.1);border-color:rgba(66,133,244,.3);color:var(--gd);}
+.sync-pill.syncing{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:var(--gold);}
+.sync-pill.ok    {background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.3);color:var(--green);}
+.sync-pill.err   {background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:var(--red);}
+.sync-pill.disconn{background:rgba(100,116,139,.1);border-color:rgba(100,116,139,.25);color:var(--muted);}
+.sync-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:currentColor;}
+.sync-pill.syncing .sync-dot{animation:blink .7s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ===== HOME SCROLL ===== */
+.home-scroll{height:calc(100dvh - 54px - var(--sat) - var(--sab));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+
+/* ===== BALANCE CARDS ===== */
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:14px 13px 11px;}
+.bal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 14px 14px;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s;min-height:126px;display:flex;flex-direction:column;justify-content:space-between;}
+.bal-card:active{transform:scale(.97);box-shadow:0 4px 20px rgba(0,0,0,.5);}
+.bal-card::before{content:'';position:absolute;top:0;right:0;width:3px;height:100%;border-radius:0 var(--radius) var(--radius) 0;}
+.bc-checking::before{background:linear-gradient(180deg,#3b82f6,#1d4ed8);}
+.bc-savings::before{background:linear-gradient(180deg,#10b981,#047857);}
+.bc-investments::before{background:linear-gradient(180deg,#8b5cf6,#6d28d9);}
+.bc-cash::before{background:linear-gradient(180deg,#f59e0b,#b45309);}
+.bc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.bc-icon{font-size:1.4rem;line-height:1;}
+.bc-arrow{font-size:.85rem;color:var(--muted);opacity:.45;}
+.bc-name{font-size:.66rem;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;}
+.bc-total{font-size:1.45rem;font-weight:900;letter-spacing:-1.5px;line-height:1;}
+.bc-checking .bc-total{color:var(--blue);}.bc-savings .bc-total{color:var(--green);}.bc-investments .bc-total{color:var(--purple);}.bc-cash .bc-total{color:var(--gold);}
+.bc-sub-count{font-size:.63rem;color:var(--muted);margin-top:4px;}
+
+/* ===== GDRIVE STRIP ===== */
+.gd-strip{margin:0 13px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;}
+.gd-strip-row{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.gd-info .gd-label{font-size:.76rem;font-weight:600;color:var(--gd);display:flex;align-items:center;gap:5px;}
+.gd-info .gd-sub{font-size:.63rem;color:var(--muted);margin-top:3px;}
+.gd-btns{display:flex;gap:6px;}
+.btn-gd{height:var(--tap);padding:0 13px;border-radius:10px;border:1px solid;cursor:pointer;font-family:'Heebo',sans-serif;font-size:.74rem;font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.btn-gd:active{opacity:.7;}
+.btn-gd.connect{background:rgba(66,133,244,.1);border-color:rgba(66,133,244,.35);color:var(--gd);}
+.btn-gd.connect.live{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.35);color:var(--green);}
+.btn-gd.local{background:rgba(100,116,139,.08);border-color:var(--border);color:var(--muted);}
+
+/* ===== OVERLAYS / MODALS ===== */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:100;backdrop-filter:blur(5px);align-items:flex-end;justify-content:center;}
+.overlay.active{display:flex;animation:fIn .18s ease;}
+@keyframes fIn{from{opacity:0}to{opacity:1}}
+.overlay.center{align-items:center;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:22px 22px 0 0;width:100%;max-height:92dvh;display:flex;flex-direction:column;animation:sheetUp .26s cubic-bezier(.34,1.56,.64,1);overflow:hidden;padding-bottom:var(--sab);}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal::before{content:'';display:block;width:38px;height:4px;background:var(--border);border-radius:2px;margin:9px auto 0;flex-shrink:0;}
+.modal.center-modal{border-radius:var(--radius);max-width:93vw;max-height:88dvh;width:93vw;padding-bottom:0;}
+.modal.center-modal::before{display:none;}
+.modal-hdr{padding:11px 17px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0;}
+.mh-type{font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.mh-name{font-size:.93rem;font-weight:700;}
+.mh-bal{font-size:1.3rem;font-weight:900;}
+.btn-close{background:var(--surface2);border:1px solid var(--border);color:var(--muted);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.btn-close:active{background:var(--red);color:#fff;}
+
+/* SUB LIST */
+.sec-modal-subs{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;}
+.sms-item{display:flex;align-items:center;justify-content:space-between;padding:13px 17px;border-bottom:1px solid rgba(255,255,255,.04);min-height:var(--tap);}
+.sms-item:active{background:rgba(255,255,255,.04);}
+.sms-left{display:flex;align-items:center;gap:11px;flex:1;cursor:pointer;}
+.sms-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.sms-name{font-size:.88rem;font-weight:600;}
+.sms-desc{font-size:.65rem;color:var(--muted);}
+.sms-bal{font-size:1.05rem;font-weight:800;}
+.sms-right{display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.btn-del-sub{background:var(--surface2);border:1px solid var(--border);color:var(--muted);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center;}
+.btn-del-sub:active{background:var(--red);color:#fff;}
+.sms-add{display:flex;align-items:center;gap:10px;padding:13px 17px;cursor:pointer;color:var(--blue);font-size:.84rem;font-weight:500;min-height:var(--tap);}
+.sms-add:active{background:rgba(59,130,246,.07);}
+
+/* TABS */
+.modal-tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;scrollbar-width:none;}
+.modal-tabs::-webkit-scrollbar{display:none;}
+.tab{padding:11px 13px;cursor:pointer;color:var(--muted);font-size:.76rem;font-weight:500;border-bottom:2px solid transparent;transition:color .2s;font-family:'Heebo',sans-serif;background:none;border-top:none;border-right:none;border-left:none;white-space:nowrap;min-height:var(--tap);display:flex;align-items:center;}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+.modal-body{padding:13px 15px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;}
+
+/* CALENDAR */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.cal-title{font-size:.93rem;font-weight:700;}
+.btn-cal{background:var(--surface2);border:1px solid var(--border);color:var(--text);width:38px;height:38px;border-radius:9px;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;}
+.btn-cal:active{background:var(--blue);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:11px;}
+.cal-dn{text-align:center;font-size:.58rem;color:var(--muted);padding:3px 0;}
+.cal-d{text-align:center;padding:5px 1px;border-radius:7px;font-size:.76rem;cursor:pointer;position:relative;min-height:32px;line-height:21px;}
+.cal-d:active:not(.empty):not(.other){background:rgba(59,130,246,.22);}
+.cal-d.today{background:rgba(59,130,246,.14);color:var(--blue);font-weight:700;}
+.cal-d.selected{background:var(--blue)!important;color:#fff!important;font-weight:700;}
+.cal-d.has-tx::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--gold);}
+.cal-d.empty,.cal-d.other{color:var(--muted);opacity:.28;cursor:default;}
+.day-panel{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:11px;margin-bottom:9px;}
+.day-panel h4{font-size:.74rem;color:var(--muted);margin-bottom:7px;}
+.sum-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
+.sum-card{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 11px;}
+.sum-card .scl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;}
+.sum-card .scv{font-size:.95rem;font-weight:700;}
+
+/* FORMS */
+.add-form{background:var(--surface2);border:1px solid var(--border);border-radius:13px;padding:13px;margin-bottom:13px;}
+.add-form h3{font-size:.7rem;color:var(--muted);margin-bottom:9px;text-transform:uppercase;letter-spacing:.5px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px;}
+.form-row.single{grid-template-columns:1fr;}
+.fg{display:flex;flex-direction:column;gap:3px;}
+.fg label{font-size:.68rem;color:var(--muted);}
+.fg input,.fg select{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px 11px;border-radius:9px;font-size:16px;font-family:'Heebo',sans-serif;min-height:var(--tap);}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--blue);}
+.fg select option{background:var(--surface);}
+.type-toggle{display:flex;gap:6px;margin-bottom:7px;}
+.ttype{flex:1;padding:10px 7px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer;font-size:.83rem;font-family:'Heebo',sans-serif;min-height:var(--tap);}
+.ttype.active.income{background:rgba(16,185,129,.14);color:var(--green);border-color:var(--green);}
+.ttype.active.expense{background:rgba(239,68,68,.14);color:var(--red);border-color:var(--red);}
+.btn-submit{width:100%;padding:12px;background:var(--blue);color:#fff;border:none;border-radius:11px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:'Heebo',sans-serif;margin-top:5px;min-height:var(--tap);}
+.btn-submit:active{opacity:.8;}
+
+/* TX CARDS */
+.tx-card-list{display:flex;flex-direction:column;gap:7px;}
+.tx-card{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:9px;}
+.tx-card-left{flex:1;min-width:0;}
+.tx-card-desc{font-size:.83rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-card-meta{font-size:.68rem;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.tx-card-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;}
+.tx-card-amt{font-size:.97rem;font-weight:800;}
+.tx-card-acts{display:flex;gap:4px;}
+.badge{display:inline-block;padding:2px 6px;border-radius:7px;font-size:.6rem;font-weight:700;}
+.b-in{background:rgba(16,185,129,.14);color:var(--green);}.b-ex{background:rgba(239,68,68,.14);color:var(--red);}.b-tr{background:rgba(139,92,246,.14);color:var(--purple);}
+.btn-e,.btn-d{background:var(--surface);border:1px solid var(--border);padding:0;width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:.72rem;display:flex;align-items:center;justify-content:center;}
+.btn-e{color:var(--blue);}.btn-e:active{background:var(--blue);color:#fff;}
+.btn-d{color:var(--red);}.btn-d:active{background:var(--red);color:#fff;}
+.ap{color:var(--green);}.an{color:var(--red);}.at{color:var(--purple);}
+.edit-form{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2);border-radius:11px;padding:11px;margin-bottom:7px;}
+.edit-form .form-row{margin-bottom:5px;}
+.edit-actions{display:flex;gap:6px;margin-top:5px;}
+.btn-save-edit{flex:1;padding:9px;background:var(--green);color:#fff;border:none;border-radius:8px;font-size:.83rem;font-weight:600;cursor:pointer;font-family:'Heebo',sans-serif;}
+.btn-cancel-edit{flex:1;padding:9px;background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:8px;font-size:.83rem;cursor:pointer;font-family:'Heebo',sans-serif;}
+.filter-bar{display:flex;gap:6px;margin-bottom:11px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none;}
+.filter-bar::-webkit-scrollbar{display:none;}
+.filter-bar select,.filter-bar input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 9px;border-radius:8px;font-size:16px;font-family:'Heebo',sans-serif;min-height:var(--tap);flex-shrink:0;}
+.cat-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;}
+.cat-chip{display:flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:18px;padding:5px 11px;font-size:.78rem;color:var(--dim);}
+.del-cat{cursor:pointer;color:var(--muted);background:none;border:none;font-size:.87rem;line-height:1;padding:0 0 0 2px;}
+.del-cat:active{color:var(--red);}
+.add-cat-row{display:flex;gap:6px;}
+.add-cat-row input{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:9px;font-size:16px;font-family:'Heebo',sans-serif;}
+.btn-add-cat{background:var(--blue);color:#fff;border:none;padding:9px 14px;border-radius:9px;cursor:pointer;font-size:.83rem;font-family:'Heebo',sans-serif;min-height:var(--tap);}
+.sal-card{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:12px;margin-bottom:8px;}
+.sal-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;}
+.sc-name{font-weight:700;font-size:.87rem;}.sc-amt{font-size:1.05rem;font-weight:800;color:var(--green);}.sc-det{font-size:.68rem;color:var(--muted);line-height:1.6;}
+.tr-info{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);border-radius:9px;padding:9px 13px;font-size:.78rem;color:var(--purple);margin-bottom:11px;line-height:1.5;}
+.empty{text-align:center;padding:28px 18px;color:var(--muted);font-size:.86rem;line-height:1.6;}
+.empty-icon{font-size:1.9rem;margin-bottom:7px;}
+
+/* BACKUP MODAL */
+.bk-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:13px;overflow-x:auto;scrollbar-width:none;}
+.bk-tabs::-webkit-scrollbar{display:none;}
+.bk-tab{padding:11px 15px;cursor:pointer;color:var(--muted);font-size:.8rem;font-weight:500;border-bottom:2px solid transparent;font-family:'Heebo',sans-serif;background:none;border-top:none;border-right:none;border-left:none;white-space:nowrap;min-height:var(--tap);display:flex;align-items:center;}
+.bk-tab.active{color:var(--gd);border-bottom-color:var(--gd);}
+.bk-btn{display:flex;align-items:center;gap:9px;width:100%;padding:12px 15px;border-radius:11px;border:1px solid var(--border);cursor:pointer;font-family:'Heebo',sans-serif;font-size:.86rem;font-weight:500;transition:all .15s;margin-bottom:8px;text-align:right;min-height:58px;}
+.bk-btn:active{opacity:.72;}
+.bk-btn .bk-icon{font-size:1.25rem;flex-shrink:0;}.bk-btn .bk-text{flex:1;}.bk-btn .bk-sub{font-size:.7rem;color:var(--muted);font-weight:400;margin-top:2px;}
+.bk-btn.gd {background:rgba(66,133,244,.08);border-color:rgba(66,133,244,.25);color:var(--gd);}
+.bk-btn.green{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.25);color:var(--green);}
+.bk-btn.blue {background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.25);color:var(--blue);}
+.bk-btn.purple{background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.25);color:var(--purple);}
+.bk-btn.red  {background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.2);color:var(--red);}
+.bk-btn:disabled{opacity:.38;cursor:not-allowed;}
+.bk-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:13px;}
+.bk-stat{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px;text-align:center;}
+.bk-stat .bs-n{font-size:1.25rem;font-weight:900;margin-bottom:2px;}.bk-stat .bs-l{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+.gd-status{border-radius:9px;padding:10px 13px;margin-bottom:11px;font-size:.8rem;display:flex;align-items:center;gap:8px;}
+.gd-status.conn  {background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--green);}
+.gd-status.disconn{background:rgba(66,133,244,.08);border:1px solid rgba(66,133,244,.25);color:var(--gd);}
+.gd-setup{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:13px;margin-bottom:11px;}
+.gd-setup h4{font-size:.78rem;font-weight:700;margin-bottom:8px;}
+.gd-setup ol{padding-right:17px;font-size:.74rem;color:var(--dim);line-height:2.1;}
+.gd-setup ol li a{color:var(--gd);text-decoration:none;}
+.gd-input-row{display:flex;gap:6px;margin-top:9px;}
+.gd-input-row input{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:9px;font-size:14px;font-family:'Heebo',sans-serif;direction:ltr;min-height:var(--tap);}
+.gd-input-row input:focus{outline:none;border-color:var(--gd);}
+.gd-input-row button{background:var(--gd);color:#fff;border:none;padding:0 16px;border-radius:9px;cursor:pointer;font-size:.83rem;font-family:'Heebo',sans-serif;white-space:nowrap;min-height:var(--tap);}
+.auto-sync-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:11px 13px;margin-bottom:9px;}
+.auto-sync-label{font-size:.8rem;font-weight:500;}
+.auto-sync-sub{font-size:.66rem;color:var(--muted);margin-top:2px;}
+.toggle{position:relative;width:42px;height:23px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:23px;cursor:pointer;transition:.22s;}
+.toggle-slider::before{content:'';position:absolute;height:17px;width:17px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.22s;}
+.toggle input:checked+.toggle-slider{background:var(--gd);}
+.toggle input:checked+.toggle-slider::before{transform:translateX(19px);}
+.bk-info{background:var(--surface2);border-radius:9px;padding:10px 13px;font-size:.73rem;color:var(--muted);line-height:1.7;margin-top:7px;}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.28);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;margin-left:5px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:0;height:0;}
+button,a,input,select{touch-action:manipulation;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>💼 ניהול <span>פיננסי</span> אישי</h1>
+  <div class="hdr-right">
+    <div class="sync-pill disconn" id="sync-pill" onclick="openBackup('gdrive')">
+      <div class="sync-dot"></div>
+      <span id="sync-txt">Dropbox</span>
+    </div>
+    <div class="hdr-date" id="header-date"></div>
+  </div>
+</header>
+
+<div class="home-scroll">
+  <!-- 4 CARDS -->
+  <div class="home-grid">
+    <div class="bal-card bc-checking" onclick="openSecModal('checking')">
+      <div class="bc-top"><div class="bc-icon">🏦</div><div class="bc-arrow">›</div></div>
+      <div><div class="bc-name">חשבונות עו"ש</div><div class="bc-total" id="hc-checking">₪0</div><div class="bc-sub-count" id="hcc-checking"></div></div>
+    </div>
+    <div class="bal-card bc-savings" onclick="openSecModal('savings')">
+      <div class="bc-top"><div class="bc-icon">💰</div><div class="bc-arrow">›</div></div>
+      <div><div class="bc-name">חסכונות</div><div class="bc-total" id="hc-savings">₪0</div><div class="bc-sub-count" id="hcc-savings"></div></div>
+    </div>
+    <div class="bal-card bc-investments" onclick="openSecModal('investments')">
+      <div class="bc-top"><div class="bc-icon">📈</div><div class="bc-arrow">›</div></div>
+      <div><div class="bc-name">תיק השקעות</div><div class="bc-total" id="hc-investments">₪0</div><div class="bc-sub-count" id="hcc-investments"></div></div>
+    </div>
+    <div class="bal-card bc-cash" onclick="openSecModal('cash')">
+      <div class="bc-top"><div class="bc-icon">💵</div><div class="bc-arrow">›</div></div>
+      <div><div class="bc-name">מזומן</div><div class="bc-total" id="hc-cash">₪0</div><div class="bc-sub-count" id="hcc-cash"></div></div>
+    </div>
+  </div>
+
+  <!-- GDRIVE STRIP -->
+  <div class="gd-strip">
+    <div class="gd-strip-row">
+      <div class="gd-info">
+        <div class="gd-label">📦 Dropbox</div>
+        <div class="gd-sub" id="gd-strip-sub">לא מחובר</div>
+      </div>
+      <div class="gd-btns">
+        <button class="btn-gd connect" id="btn-gd-main" onclick="gdConnectOrSync()">
+          <span id="gd-main-ico">🔗</span><span id="gd-main-txt">התחבר</span>
+        </button>
+        <button class="btn-gd local" onclick="openBackup('local')">💾 גיבוי</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION MODAL -->
+<div class="overlay center" id="sec-overlay" onclick="closeSecModal(event)">
+  <div class="modal center-modal" onclick="event.stopPropagation()">
+    <div class="modal-hdr">
+      <div><div class="mh-type" id="sec-mh-type">—</div><div class="mh-name" id="sec-mh-name">—</div></div>
+      <div style="display:flex;align-items:center;gap:9px;">
+        <div class="mh-bal" id="sec-mh-bal">₪0</div>
+        <button class="btn-close" onclick="closeSecModal()">✕</button>
+      </div>
+    </div>
+    <div class="sec-modal-subs" id="sec-modal-body"></div>
+  </div>
+</div>
+
+<!-- SUB MODAL -->
+<div class="overlay" id="sub-overlay" onclick="closeSubModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-hdr">
+      <div><div class="mh-type" id="sub-mh-type">—</div><div class="mh-name" id="sub-mh-name">—</div></div>
+      <div style="display:flex;align-items:center;gap:9px;">
+        <div class="mh-bal" id="sub-mh-bal">₪0</div>
+        <button class="btn-close" onclick="closeSubModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-tabs" id="sub-tabs">
+      <button class="tab active" data-tab="calendar" onclick="switchTab('calendar')">📅 יומן</button>
+      <button class="tab" data-tab="transactions" onclick="switchTab('transactions')">תנועות</button>
+      <button class="tab" data-tab="add" onclick="switchTab('add')">+ הוסף</button>
+      <button class="tab" data-tab="transfer" onclick="switchTab('transfer')">⇄ העברה</button>
+      <button class="tab" data-tab="categories" onclick="switchTab('categories')">קטגוריות</button>
+      <button class="tab salary-tab" data-tab="salary" onclick="switchTab('salary')">💼 משכורות</button>
+    </div>
+    <div class="modal-body" id="sub-modal-body"></div>
+  </div>
+</div>
+
+<!-- ADD SUB MODAL -->
+<div class="overlay center" id="addsub-overlay" onclick="closeAddSub(event)">
+  <div class="modal center-modal" onclick="event.stopPropagation()">
+    <div class="modal-hdr">
+      <div class="mh-name" id="addsub-title">הוסף חשבון</div>
+      <button class="btn-close" onclick="closeAddSub()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg" style="margin-bottom:11px;"><label>שם החשבון *</label><input type="text" id="sub-name" placeholder='למשל: "חשבון שלי"'></div>
+      <div class="fg" style="margin-bottom:11px;"><label>יתרה ראשונית (₪)</label><input type="number" id="sub-init" placeholder="0" inputmode="decimal"></div>
+      <div class="fg" style="margin-bottom:15px;"><label>שם בנק / תיאור</label><input type="text" id="sub-desc" placeholder='למשל: "בנק הפועלים"'></div>
+      <button class="btn-submit" onclick="saveSubAccount()">צור חשבון ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- BACKUP / SYNC MODAL -->
+<div class="overlay" id="bk-overlay" onclick="closeBk(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-hdr">
+      <div class="mh-name">📦 Dropbox וגיבוי</div>
+      <button class="btn-close" onclick="closeBk()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="bk-tabs">
+        <button class="bk-tab active" id="bkt-gdrive" onclick="switchBkTab('gdrive')">📦 Dropbox</button>
+        <button class="bk-tab" id="bkt-local" onclick="switchBkTab('local')">💾 מקומי</button>
+        <button class="bk-tab" id="bkt-danger" onclick="switchBkTab('danger')">⚠️ איפוס</button>
+      </div>
+      <div id="bk-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  CONSTANTS
+// ═══════════════════════════════════════════════
+const SNAMES  = {checking:'חשבון עו"ש',savings:'חסכון',investments:'תיק השקעות',cash:'מזומן'};
+const SCOLORS = {checking:'var(--blue)',savings:'var(--green)',investments:'var(--purple)',cash:'var(--gold)'};
+const DEF_CATS = {
+  checking:['קניות','חשמל','מים','ארנונה','דלק','ביטוח','בגדים','אוכל','בריאות','בילויים','תחבורה','חינוך','משכנתא','שכר דירה','טלפון','אינטרנט','חיסכון','פנסיה','הכנסה','העברה'],
+  savings:['הפקדה','משיכה','ריבית','בונוס','מתנה','העברה'],
+  investments:['מניות',"אג\"ח",'קרן נאמנות','ETF','קריפטו','נדלן','דיבידנד','אחר'],
+  cash:['קניות','אוכל','בילויים','תחבורה','שירותים','מתנה','הכנסה','אחר']
+};
+const DB_FILE    = '/ניהול_פיננסי.json';
+const DB_API     = 'https://api.dropboxapi.com/2/';
+const DB_CONTENT = 'https://content.dropboxapi.com/2/';
+const DEBOUNCE   = 3000; // ms between auto-saves
+
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+function loadLocal(){
+  try{const d=JSON.parse(localStorage.getItem('fin8'));if(d?.sections) return d;}catch(e){}
+  return {sections:{
+    checking:{subAccounts:[],categories:[...DEF_CATS.checking]},
+    savings  :{subAccounts:[],categories:[...DEF_CATS.savings]},
+    investments:{subAccounts:[],categories:[...DEF_CATS.investments]},
+    cash     :{subAccounts:[],categories:[...DEF_CATS.cash]}
+  },salaries:[]};
+}
+let data = loadLocal();
+['checking','savings','investments','cash'].forEach(sec=>{
+  if(!data.sections[sec].subAccounts.length)
+    data.sections[sec].subAccounts.push({id:uid(),name:SNAMES[sec]+' ראשי',desc:'',initBalance:0,transactions:[]});
+});
+persistLocal();
+
+let curSec='checking', curSubId=null, curTab='calendar';
+let editingId=null, calY=new Date().getFullYear(), calM=new Date().getMonth(), addingSec=null;
+let curBkTab='gdrive';
+
+// ═══════════════════════════════════════════════
+//  DROPBOX STATE
+// ═══════════════════════════════════════════════
+let gdToken    = localStorage.getItem('db_tok') || null;  // Dropbox access token
+let gdAutoSync = localStorage.getItem('gd_auto') !== 'off';
+let gdDebTimer = null;
+let gdSyncing  = false;
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+const fmt  = n=>'₪'+Number(n).toLocaleString('he-IL',{minimumFractionDigits:0,maximumFractionDigits:0});
+const fmtD = d=>new Date(d).toLocaleDateString('he-IL');
+const today= ()=>new Date().toISOString().split('T')[0];
+function persistLocal(){localStorage.setItem('fin8',JSON.stringify(data));}
+
+// ═══════════════════════════════════════════════
+//  SAVE  (local + optional auto-cloud)
+// ═══════════════════════════════════════════════
+function save(){
+  persistLocal();
+  refreshHome();
+  if(gdToken && gdAutoSync) scheduleAutoSync();
+}
+
+function scheduleAutoSync(){
+  clearTimeout(gdDebTimer);
+  setSyncStatus('syncing','שומר...');
+  gdDebTimer = setTimeout(()=>gdSave(true), DEBOUNCE);
+}
+
+// ═══════════════════════════════════════════════
+//  SYNC STATUS UI
+// ═══════════════════════════════════════════════
+function setSyncStatus(state, txt){
+  const pill = document.getElementById('sync-pill');
+  const el   = document.getElementById('sync-txt');
+  if(pill) pill.className = 'sync-pill '+state;
+  if(el)   el.textContent = txt;
+}
+
+function updateGdStrip(){
+  const sub  = document.getElementById('gd-strip-sub');
+  const btn  = document.getElementById('btn-gd-main');
+  const ico  = document.getElementById('gd-main-ico');
+  const btxt = document.getElementById('gd-main-txt');
+  const last = localStorage.getItem('gd_last');
+  if(gdToken){
+    if(sub)  sub.textContent  = last ? 'סנכרון אחרון: '+last : 'מחובר — טרם סונכרן';
+    if(btn)  btn.className    = 'btn-gd connect live';
+    if(ico)  ico.textContent  = '✅';
+    if(btxt) btxt.textContent = 'סנכרן עכשיו';
+    setSyncStatus('ok','✓ מחובר');
+  } else {
+    if(sub)  sub.textContent  = gdCid ? 'לא מחובר — לחץ להתחברות' : 'נדרש הגדרת Client ID';
+    if(btn)  btn.className    = 'btn-gd connect';
+    if(ico)  ico.textContent  = '🔗';
+    if(btxt) btxt.textContent = 'התחבר';
+    setSyncStatus('disconn','Dropbox');
+  }
+}
+
+function gdConnectOrSync(){
+  if(gdToken) gdSave(false);
+  else openBackup('gdrive');
+}
+
+// ═══════════════════════════════════════════════
+//  DROPBOX AUTH
+// ═══════════════════════════════════════════════
+function saveTok(){
+  const t = document.getElementById('db-tok-inp')?.value.trim();
+  if(!t){alert('יש להזין Token');return;}
+  gdToken = t;
+  localStorage.setItem('db_tok', t);
+  updateGdStrip();
+  renderBkGDrive(document.getElementById('bk-body'));
+  gdLoadSilent();
+}
+
+function gdDisconn(){
+  gdToken = null;
+  localStorage.removeItem('db_tok');
+  clearTimeout(gdDebTimer);
+  updateGdStrip();
+  renderBkGDrive(document.getElementById('bk-body'));
+}
+
+// ═══════════════════════════════════════════════
+//  DROPBOX API — SAVE
+// ═══════════════════════════════════════════════
+async function gdSave(silent=false){
+  if(!gdToken){if(!silent) alert('לא מחובר — הדבק Dropbox Token');return;}
+  if(gdSyncing) return;
+  gdSyncing = true;
+  setSyncStatus('syncing','שומר...');
+  try{
+    const res = await fetch(DB_CONTENT+'files/upload',{
+      method:'POST',
+      headers:{
+        'Authorization':'Bearer '+gdToken,
+        'Content-Type':'application/octet-stream',
+        'Dropbox-API-Arg':JSON.stringify({path:DB_FILE,mode:'overwrite',autorename:false,mute:true})
+      },
+      body: JSON.stringify(data)
+    });
+    if(res.ok){
+      setGdLast();
+      setSyncStatus('ok','✓ סונכרן');
+      if(!silent) showGdMsg('✓ נשמר ב-Dropbox!','green');
+    } else {
+      if(res.status===401){gdToken=null;localStorage.removeItem('db_tok');updateGdStrip();}
+      setSyncStatus('err','שגיאה '+res.status);
+      if(!silent) showGdMsg('שגיאה: '+res.status,'red');
+    }
+  } catch(e){
+    setSyncStatus('err','שגיאת רשת');
+    if(!silent) showGdMsg('שגיאת רשת','red');
+  } finally{
+    gdSyncing=false;
+    const body=document.getElementById('bk-body');
+    if(body && curBkTab==='gdrive') renderBkGDrive(body);
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  DROPBOX API — LOAD (manual)
+// ═══════════════════════════════════════════════
+async function gdLoad(silent=false){
+  if(!gdToken){if(!silent) alert('לא מחובר');return;}
+  setSyncStatus('syncing','טוען...');
+  try{
+    const res = await fetch(DB_CONTENT+'files/download',{
+      method:'POST',
+      headers:{
+        'Authorization':'Bearer '+gdToken,
+        'Dropbox-API-Arg':JSON.stringify({path:DB_FILE})
+      }
+    });
+    if(!res.ok){
+      if(res.status===401){gdToken=null;localStorage.removeItem('db_tok');updateGdStrip();}
+      if(res.status===409){setSyncStatus('ok','מחובר');if(!silent) showGdMsg('לא נמצא קובץ ב-Dropbox','db');return;}
+      setSyncStatus('err','שגיאה');return;
+    }
+    const parsed = await res.json();
+    if(!parsed?.sections){setSyncStatus('err','קובץ לא תקין');return;}
+    if(!silent && !confirm('טעינה תחליף את הנתונים הנוכחיים. להמשיך?')) return;
+    data=parsed; persistLocal(); refreshHome(); setGdLast();
+    setSyncStatus('ok','✓ עודכן');
+    if(!silent){closeBk();alert('✓ הנתונים נטענו!');}
+    updateGdStrip();
+  } catch(e){setSyncStatus('err','שגיאת רשת');}
+}
+
+// ═══════════════════════════════════════════════
+//  AUTO-LOAD ON STARTUP — silent compare
+// ═══════════════════════════════════════════════
+async function gdLoadSilent(){
+  if(!gdToken) return;
+  setSyncStatus('syncing','בודק Dropbox...');
+  try{
+    const res = await fetch(DB_CONTENT+'files/download',{
+      method:'POST',
+      headers:{
+        'Authorization':'Bearer '+gdToken,
+        'Dropbox-API-Arg':JSON.stringify({path:DB_FILE})
+      }
+    });
+    if(!res.ok){
+      if(res.status===401){gdToken=null;localStorage.removeItem('db_tok');updateGdStrip();return;}
+      if(res.status===409){
+        // File doesn't exist yet — push local data up
+        setSyncStatus('ok','מחובר');updateGdStrip();
+        await gdSave(true); return;
+      }
+      setSyncStatus('err','שגיאה'); return;
+    }
+    const cloud = await res.json();
+    if(!cloud?.sections){setSyncStatus('ok','מחובר');updateGdStrip();return;}
+
+    setGdLast();
+    setSyncStatus('ok','✓ מחובר');
+    updateGdStrip();
+
+    const cTx=countTx(cloud), lTx=countTx(data);
+    if(cTx===lTx) return;
+
+    if(cTx>lTx){
+      if(confirm('📦 ב-Dropbox נמצאו '+cTx+' תנועות.\nבמכשיר זה יש '+lTx+'.\nלטעון את הגרסה המעודכנת?')){
+        data=cloud; persistLocal(); refreshHome();
+        setSyncStatus('ok','✓ עודכן מ-Dropbox');
+      }
+    } else {
+      await gdSave(true);
+    }
+  } catch(e){setSyncStatus('err','שגיאת רשת');}
+}
+
+function countTx(d){
+  try{return Object.values(d.sections).reduce((s,sd)=>s+sd.subAccounts.reduce((ss,sub)=>ss+sub.transactions.length,0),0);}catch{return 0;}
+}
+
+// ═══════════════════════════════════════════════
+//  DROPBOX HELPERS
+// ═══════════════════════════════════════════════
+function setGdLast(){
+  const n=new Date().toLocaleDateString('he-IL')+' '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+  localStorage.setItem('gd_last',n);
+  updateGdStrip();
+}
+function showGdMsg(msg,color){
+  const el=document.getElementById('gd-msg');if(!el) return;
+  const c={green:'16,185,129',red:'239,68,68',db:'0,100,220'}[color]||'0,100,220';
+  const tc={green:'var(--green)',red:'var(--red)',db:'#0064dc'}[color]||'#0064dc';
+  el.innerHTML='<div style="margin-top:9px;padding:9px 12px;border-radius:9px;font-size:.79rem;background:rgba('+c+',.14);color:'+tc+';border:1px solid rgba('+c+',.3)">'+msg+'</div>';
+  setTimeout(()=>{if(el)el.innerHTML='';},4000);
+}
+function toggleAutoSync(val){gdAutoSync=val;localStorage.setItem('gd_auto',val?'on':'off');}
+
+// ═══════════════════════════════════════════════
+//  BALANCE / HOME
+// ═══════════════════════════════════════════════
+function getSubBal(sub){return sub.initBalance+sub.transactions.reduce((s,t)=>(t.type==='income'||t.type==='transfer-in')?s+ +t.amount:s - +t.amount,0);}
+function getSecBal(sec){return data.sections[sec].subAccounts.reduce((s,sub)=>s+getSubBal(sub),0);}
+function getAllSubs(){const r=[];Object.entries(data.sections).forEach(([sec,sd])=>sd.subAccounts.forEach(sub=>r.push({sec,sub})));return r;}
+function refreshHome(){
+  ['checking','savings','investments','cash'].forEach(sec=>{
+    document.getElementById('hc-'+sec).textContent=fmt(getSecBal(sec));
+    const n=data.sections[sec].subAccounts.length;
+    document.getElementById('hcc-'+sec).textContent=n+' חשבון'+(n===1?'':'ות');
+  });
+  updateGdStrip();
+}
+
+// ═══════════════════════════════════════════════
+//  SECTION MODAL
+// ═══════════════════════════════════════════════
+function openSecModal(sec){
+  curSec=sec;
+  document.getElementById('sec-mh-type').textContent=SNAMES[sec];
+  document.getElementById('sec-mh-name').textContent='כל החשבונות';
+  document.getElementById('sec-mh-bal').textContent=fmt(getSecBal(sec));
+  document.getElementById('sec-mh-bal').style.color=SCOLORS[sec];
+  renderSecBody(); document.getElementById('sec-overlay').classList.add('active');
+}
+function closeSecModal(e){if(!e||e.target===document.getElementById('sec-overlay'))document.getElementById('sec-overlay').classList.remove('active');}
+function renderSecBody(){
+  const sec=curSec,subs=data.sections[sec].subAccounts;
+  document.getElementById('sec-modal-body').innerHTML=
+    subs.map(sub=>`<div class="sms-item">
+      <div class="sms-left" onclick="openSubModal('${sec}','${sub.id}')">
+        <div class="sms-dot" style="background:${SCOLORS[sec]}"></div>
+        <div><div class="sms-name">${sub.name}</div><div class="sms-desc">${sub.desc||''}${sub.initBalance?' · פתיחה: '+fmt(sub.initBalance):''}</div></div>
+      </div>
+      <div class="sms-right">
+        <div class="sms-bal" style="color:${SCOLORS[sec]}">${fmt(getSubBal(sub))}</div>
+        <button class="btn-del-sub" onclick="deleteSubAccount('${sec}','${sub.id}')">🗑</button>
+      </div>
+    </div>`).join('')+
+    `<div class="sms-add" onclick="openAddSubFrom('${sec}')">＋ הוסף חשבון חדש</div>`;
+}
+
+// ═══════════════════════════════════════════════
+//  SUB MODAL
+// ═══════════════════════════════════════════════
+function openSubModal(sec,subId,tab='calendar'){
+  curSec=sec;curSubId=subId;
+  const sub=data.sections[sec].subAccounts.find(s=>s.id===subId);if(!sub)return;
+  document.getElementById('sub-mh-type').textContent=SNAMES[sec];
+  document.getElementById('sub-mh-name').textContent=sub.name;
+  document.getElementById('sub-mh-bal').textContent=fmt(getSubBal(sub));
+  document.getElementById('sub-mh-bal').style.color=SCOLORS[sec];
+  document.querySelectorAll('.salary-tab').forEach(t=>t.style.display=sec==='checking'?'':'none');
+  calY=new Date().getFullYear();calM=new Date().getMonth();editingId=null;
+  document.getElementById('sub-overlay').classList.add('active');
+  switchTab(tab);
+}
+function closeSubModal(e){if(!e||e.target===document.getElementById('sub-overlay')){document.getElementById('sub-overlay').classList.remove('active');editingId=null;}}
+function switchTab(tab){
+  curTab=tab;
+  document.querySelectorAll('#sub-tabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  const body=document.getElementById('sub-modal-body');
+  if(tab==='calendar') renderCal(body);
+  else if(tab==='transactions') renderTxs(body);
+  else if(tab==='add') renderAddForm(body);
+  else if(tab==='transfer') renderTransfer(body);
+  else if(tab==='categories') renderCats(body);
+  else if(tab==='salary') renderSalary(body);
+}
+function updateSubBal(){const sub=getCurSub();document.getElementById('sub-mh-bal').textContent=fmt(getSubBal(sub));}
+function getCurSub(){return data.sections[curSec].subAccounts.find(s=>s.id===curSubId)||{initBalance:0,transactions:[]};}
+function deleteSubAccount(sec,subId){
+  const sub=data.sections[sec].subAccounts.find(s=>s.id===subId);if(!sub)return;
+  const n=sub.transactions.length;
+  if(!confirm(`למחוק "${sub.name}"?${n?' ⚠️ '+n+' תנועות יימחקו.':''}`))return;
+  data.sections[sec].subAccounts=data.sections[sec].subAccounts.filter(s=>s.id!==subId);
+  save();document.getElementById('sec-mh-bal').textContent=fmt(getSecBal(sec));renderSecBody();
+}
+
+// ═══════════════════════════════════════════════
+//  CALENDAR
+// ═══════════════════════════════════════════════
+function getTxsDay(ds){return getCurSub().transactions.filter(t=>t.date===ds);}
+function getDaysSet(){const s=new Set();getCurSub().transactions.forEach(t=>s.add(t.date));return s;}
+function renderCal(body){
+  const ts=today(),dset=getDaysSet();
+  const first=new Date(calY,calM,1),last=new Date(calY,calM+1,0);
+  const mnth=new Date(calY,calM,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+  const pfx=`${calY}-${String(calM+1).padStart(2,'0')}`;
+  const txs=getCurSub().transactions.filter(t=>t.date.startsWith(pfx));
+  const mIn=txs.filter(t=>t.type==='income'||t.type==='transfer-in').reduce((s,t)=>s+ +t.amount,0);
+  const mOut=txs.filter(t=>t.type==='expense'||t.type==='transfer-out').reduce((s,t)=>s+ +t.amount,0);
+  const dow=['א','ב','ג','ד','ה','ו','ש'];
+  let g=dow.map(d=>`<div class="cal-dn">${d}</div>`).join('');
+  for(let i=0;i<first.getDay();i++) g+=`<div class="cal-d empty"></div>`;
+  for(let d=1;d<=last.getDate();d++){
+    const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    g+=`<div class="cal-d${ds===ts?' today':''}${dset.has(ds)?' has-tx':''}" onclick="showDay('${ds}',this)">${d}</div>`;
+  }
+  body.innerHTML=`
+    <div class="sum-row">
+      <div class="sum-card"><div class="scl">הכנסות</div><div class="scv" style="color:var(--green)">${fmt(mIn)}</div></div>
+      <div class="sum-card"><div class="scl">הוצאות</div><div class="scv" style="color:var(--red)">${fmt(mOut)}</div></div>
+      <div class="sum-card"><div class="scl">מאזן</div><div class="scv" style="color:${mIn-mOut>=0?'var(--green)':'var(--red)'}">${fmt(mIn-mOut)}</div></div>
+    </div>
+    <div class="cal-nav"><button class="btn-cal" onclick="calPrev()">‹</button><span class="cal-title">${mnth}</span><button class="btn-cal" onclick="calNext()">›</button></div>
+    <div class="cal-grid">${g}</div><div id="day-panel"></div>`;
+}
+function calPrev(){calM--;if(calM<0){calM=11;calY--;}renderCal(document.getElementById('sub-modal-body'));}
+function calNext(){calM++;if(calM>11){calM=0;calY++;}renderCal(document.getElementById('sub-modal-body'));}
+function showDay(ds,el){
+  document.querySelectorAll('.cal-d').forEach(d=>d.classList.remove('selected'));el.classList.add('selected');
+  const txs=getTxsDay(ds),panel=document.getElementById('day-panel');if(!panel)return;
+  const label=new Date(ds+'T12:00:00').toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+  if(!txs.length){panel.innerHTML=`<div class="day-panel"><h4>📅 ${label}</h4><div class="empty"><div class="empty-icon">📭</div>אין תנועות</div></div>`;return;}
+  panel.innerHTML=`<div class="day-panel"><h4>📅 ${label} — ${txs.length} תנועות</h4><div class="tx-card-list">
+    ${txs.map(t=>{
+      const tc=t.type==='income'||t.type==='transfer-in'?'ap':'an',sign=t.type==='income'||t.type==='transfer-in'?'+':'-';
+      const bc={income:'b-in',expense:'b-ex','transfer-in':'b-tr','transfer-out':'b-tr'}[t.type]||'b-ex';
+      const bl={income:'הכנסה',expense:'הוצאה','transfer-in':'העברה נכנסת','transfer-out':'העברה יוצאת'}[t.type]||t.type;
+      return `<div class="tx-card"><div class="tx-card-left"><div class="tx-card-desc">${t.desc||t.category}</div><div class="tx-card-meta"><span class="badge ${bc}">${bl}</span>${t.category}</div></div><div class="tx-card-right"><div class="tx-card-amt ${tc}">${sign}${fmt(t.amount)}</div></div></div>`;
+    }).join('')}</div></div>`;
+}
+
+// ═══════════════════════════════════════════════
+//  TRANSACTIONS
+// ═══════════════════════════════════════════════
+function renderTxs(body){
+  const cats=data.sections[curSec].categories;
+  body.innerHTML=`<div class="filter-bar">
+    <select id="f-cat" onchange="filterTx()"><option value="">כל הקטגוריות</option>${cats.map(c=>`<option>${c}</option>`).join('')}</select>
+    <select id="f-type" onchange="filterTx()"><option value="">כל הסוגים</option><option value="income">הכנסות</option><option value="expense">הוצאות</option><option value="transfer-in">נכנסת</option><option value="transfer-out">יוצאת</option></select>
+    <input type="month" id="f-month" onchange="filterTx()" value="${new Date().toISOString().slice(0,7)}">
+  </div><div id="tx-list"></div>`;
+  filterTx();
+}
+function filterTx(){
+  let txs=[...getCurSub().transactions].sort((a,b)=>b.date.localeCompare(a.date));
+  const cat=document.getElementById('f-cat')?.value,type=document.getElementById('f-type')?.value,mon=document.getElementById('f-month')?.value;
+  if(cat) txs=txs.filter(t=>t.category===cat);
+  if(type) txs=txs.filter(t=>t.type===type);
+  if(mon) txs=txs.filter(t=>t.date.startsWith(mon));
+  const el=document.getElementById('tx-list');if(!el)return;
+  if(!txs.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📋</div>אין תנועות</div>`;return;}
+  el.innerHTML=txs.map(t=>editingId===t.id?editCard(t):txCard(t)).join('');
+}
+function txCard(t){
+  const bc={income:'b-in',expense:'b-ex','transfer-in':'b-tr','transfer-out':'b-tr'}[t.type]||'b-ex';
+  const bl={income:'הכנסה',expense:'הוצאה','transfer-in':'העברה נכנסת','transfer-out':'העברה יוצאת'}[t.type]||t.type;
+  const tc=t.type==='income'||t.type==='transfer-in'?'ap':'an',sign=t.type==='income'||t.type==='transfer-in'?'+':'-';
+  const isT=t.type==='transfer-in'||t.type==='transfer-out';
+  return `<div class="tx-card">
+    <div class="tx-card-left">
+      <div class="tx-card-desc">${t.desc||'—'}</div>
+      <div class="tx-card-meta"><span class="badge ${bc}">${bl}</span>${t.category} · ${fmtD(t.date)}${isT?'<span style="color:var(--purple)"> ⇄ '+(t.transferToName||t.transferFromName||'')+'</span>':''}</div>
+    </div>
+    <div class="tx-card-right">
+      <div class="tx-card-amt ${tc}">${sign}${fmt(t.amount)}</div>
+      <div class="tx-card-acts">${!isT?`<button class="btn-e" onclick="startEdit('${t.id}')">✏️</button>`:''}<button class="btn-d" onclick="deleteTx('${t.id}')">🗑️</button></div>
+    </div>
+  </div>`;
+}
+function editCard(t){
+  const cats=data.sections[curSec].categories;
+  return `<div class="edit-form">
+    <div class="form-row"><div class="fg"><label>תאריך</label><input type="date" id="e-date" value="${t.date}"></div><div class="fg"><label>סכום</label><input type="number" id="e-amt" value="${t.amount}" inputmode="decimal"></div></div>
+    <div class="form-row single"><div class="fg"><label>תיאור</label><input type="text" id="e-desc" value="${t.desc||''}"></div></div>
+    <div class="form-row"><div class="fg"><label>קטגוריה</label><select id="e-cat">${cats.map(c=>`<option ${c===t.category?'selected':''}>${c}</option>`).join('')}</select></div><div class="fg"><label>סוג</label><select id="e-type"><option value="income" ${t.type==='income'?'selected':''}>הכנסה</option><option value="expense" ${t.type==='expense'?'selected':''}>הוצאה</option></select></div></div>
+    <div class="edit-actions"><button class="btn-save-edit" onclick="saveEdit('${t.id}')">✓ שמור</button><button class="btn-cancel-edit" onclick="cancelEdit()">ביטול</button></div>
+  </div>`;
+}
+function startEdit(id){editingId=id;switchTab('transactions');}
+function cancelEdit(){editingId=null;switchTab('transactions');}
+function saveEdit(id){
+  const tx=getCurSub().transactions.find(t=>t.id===id);if(!tx)return;
+  tx.date=document.getElementById('e-date').value;tx.desc=document.getElementById('e-desc').value;
+  tx.category=document.getElementById('e-cat').value;tx.type=document.getElementById('e-type').value;
+  tx.amount=parseFloat(document.getElementById('e-amt').value)||0;
+  editingId=null;save();switchTab('transactions');updateSubBal();
+}
+function deleteTx(id){
+  const sub=getCurSub(),tx=sub.transactions.find(t=>t.id===id);if(!tx)return;
+  const isT=tx.type==='transfer-in'||tx.type==='transfer-out';
+  if(!confirm(isT?'למחוק העברה?\n⇄ הרשומה בחשבון הנגדי תימחק גם היא.':'למחוק תנועה זו?'))return;
+  sub.transactions=sub.transactions.filter(t=>t.id!==id);
+  if(isT) getAllSubs().forEach(({sub:s})=>{s.transactions=s.transactions.filter(t=>{if(tx.type==='transfer-out') return !(t.type==='transfer-in'&&t.linkedId===id);if(tx.type==='transfer-in') return !(t.type==='transfer-out'&&t.id===tx.linkedId);return true;});});
+  save();switchTab('transactions');updateSubBal();
+}
+
+// ═══════════════════════════════════════════════
+//  ADD / TRANSFER / CATS / SALARY
+// ═══════════════════════════════════════════════
+function renderAddForm(body){
+  const cats=data.sections[curSec].categories,isInv=curSec==='investments';
+  body.innerHTML=`<div class="add-form"><h3>תנועה חדשה</h3>
+    <div class="type-toggle"><button class="ttype income active" id="btn-in" onclick="setType('income')">▲ הכנסה</button><button class="ttype expense" id="btn-ex" onclick="setType('expense')">▼ הוצאה</button></div>
+    <input type="hidden" id="tx-type" value="income">
+    <div class="form-row"><div class="fg"><label>סכום (₪)</label><input type="number" id="tx-amt" placeholder="0" inputmode="decimal"></div><div class="fg"><label>תאריך</label><input type="date" id="tx-date" value="${today()}"></div></div>
+    <div class="form-row"><div class="fg"><label>קטגוריה</label><select id="tx-cat">${cats.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="fg"><label>תיאור</label><input type="text" id="tx-desc" placeholder="(אופציונלי)"></div></div>
+    ${isInv?`<div class="form-row"><div class="fg"><label>נייר ערך</label><input type="text" id="tx-sec" placeholder="AAPL..."></div><div class="fg"><label>כמות</label><input type="number" id="tx-units" placeholder="0" inputmode="decimal"></div></div>`:''}
+    <button class="btn-submit" onclick="addTx()">הוסף ✓</button></div>`;
+}
+function setType(t){document.getElementById('tx-type').value=t;document.getElementById('btn-in').className='ttype income'+(t==='income'?' active':'');document.getElementById('btn-ex').className='ttype expense'+(t==='expense'?' active':'');}
+function addTx(){
+  const amt=parseFloat(document.getElementById('tx-amt').value);if(!amt||amt<=0){alert('יש להזין סכום תקין');return;}
+  const sub=getCurSub();
+  sub.transactions.push({id:uid(),type:document.getElementById('tx-type').value,amount:amt,date:document.getElementById('tx-date').value||today(),category:document.getElementById('tx-cat').value,desc:document.getElementById('tx-desc').value||''});
+  save();updateSubBal();document.getElementById('tx-amt').value='';document.getElementById('tx-desc').value='';
+  const btn=document.querySelector('#sub-modal-body .btn-submit');
+  if(btn){btn.textContent='✓ נוסף!';btn.style.background='var(--green)';setTimeout(()=>{btn.textContent='הוסף ✓';btn.style.background='';},1300);}
+}
+function renderTransfer(body){
+  const all=getAllSubs();
+  body.innerHTML=`<div class="tr-info">⇄ מחיקת העברה מסירה את שתי הרשומות.</div>
+    <div class="add-form"><h3>העברה בין חשבונות</h3>
+      <div class="form-row single"><div class="fg"><label>מחשבון</label><select id="tr-from">${all.map(({sec,sub})=>`<option value="${sec}__${sub.id}" ${sub.id===curSubId?'selected':''}>${SNAMES[sec]} — ${sub.name} (${fmt(getSubBal(sub))})</option>`).join('')}</select></div></div>
+      <div class="form-row single"><div class="fg"><label>לחשבון</label><select id="tr-to">${all.map(({sec,sub},i)=>`<option value="${sec}__${sub.id}" ${i===1&&sub.id!==curSubId?'selected':''}>${SNAMES[sec]} — ${sub.name} (${fmt(getSubBal(sub))})</option>`).join('')}</select></div></div>
+      <div class="form-row"><div class="fg"><label>סכום (₪)</label><input type="number" id="tr-amt" placeholder="0" inputmode="decimal"></div><div class="fg"><label>תאריך</label><input type="date" id="tr-date" value="${today()}"></div></div>
+      <div class="form-row single"><div class="fg"><label>תיאור</label><input type="text" id="tr-desc" placeholder="העברה..."></div></div>
+      <button class="btn-submit" onclick="doTransfer()">בצע ⇄</button></div>`;
+}
+function doTransfer(){
+  const fv=document.getElementById('tr-from').value,tv=document.getElementById('tr-to').value;
+  if(fv===tv){alert('לא ניתן להעביר לאותו חשבון');return;}
+  const amt=parseFloat(document.getElementById('tr-amt').value);if(!amt||amt<=0){alert('סכום לא תקין');return;}
+  const date=document.getElementById('tr-date').value||today(),desc=document.getElementById('tr-desc').value||'העברה';
+  const [fSec,fId]=fv.split('__'),[tSec,tId]=tv.split('__');
+  const fSub=data.sections[fSec].subAccounts.find(s=>s.id===fId),tSub=data.sections[tSec].subAccounts.find(s=>s.id===tId);
+  if(!fSub||!tSub){alert('שגיאה');return;}
+  const outId=uid();
+  fSub.transactions.push({id:outId,type:'transfer-out',amount:amt,date,category:'העברה',desc,transferToName:SNAMES[tSec]+'—'+tSub.name});
+  tSub.transactions.push({id:uid(),type:'transfer-in',amount:amt,date,category:'העברה',desc,transferFromName:SNAMES[fSec]+'—'+fSub.name,linkedId:outId});
+  save();updateSubBal();
+  const btn=document.querySelector('#sub-modal-body .btn-submit');if(btn){btn.textContent='✓ הועבר!';btn.style.background='var(--green)';}
+  setTimeout(()=>renderTransfer(document.getElementById('sub-modal-body')),1100);
+}
+function renderCats(body){
+  const cats=data.sections[curSec].categories;
+  body.innerHTML=`<div style="font-size:.71rem;color:var(--muted);margin-bottom:9px;text-transform:uppercase;letter-spacing:.5px;">קטגוריות</div>
+    <div class="cat-chips">${cats.map((c,i)=>`<div class="cat-chip">${c}<button class="del-cat" onclick="delCat(${i})">×</button></div>`).join('')}</div>
+    <div class="add-cat-row" style="margin-top:7px"><input type="text" id="new-cat" placeholder="קטגוריה חדשה..." onkeydown="if(event.key==='Enter')addCat()"><button class="btn-add-cat" onclick="addCat()">+ הוסף</button></div>`;
+}
+function addCat(){const v=document.getElementById('new-cat').value.trim();if(!v)return;if(data.sections[curSec].categories.includes(v)){alert('קיים');return;}data.sections[curSec].categories.push(v);save();renderCats(document.getElementById('sub-modal-body'));}
+function delCat(i){if(!confirm(`למחוק "${data.sections[curSec].categories[i]}"?`))return;data.sections[curSec].categories.splice(i,1);save();renderCats(document.getElementById('sub-modal-body'));}
+function renderSalary(body){
+  body.innerHTML=`<div class="add-form" style="margin-bottom:13px"><h3>הוסף משכורת</h3>
+    <div class="form-row"><div class="fg"><label>מעסיק</label><input type="text" id="sl-e" placeholder="שם חברה"></div><div class="fg"><label>ברוטו (₪)</label><input type="number" id="sl-g" placeholder="0" inputmode="decimal"></div></div>
+    <div class="form-row"><div class="fg"><label>נטו (₪)</label><input type="number" id="sl-n" placeholder="0" inputmode="decimal"></div><div class="fg"><label>תאריך</label><input type="date" id="sl-d" value="${today()}"></div></div>
+    <div class="form-row"><div class="fg"><label>מס (₪)</label><input type="number" id="sl-t" placeholder="0" inputmode="decimal"></div><div class="fg"><label>פנסיה (₪)</label><input type="number" id="sl-p" placeholder="0" inputmode="decimal"></div></div>
+    <button class="btn-submit" onclick="addSalary()">הוסף ✓</button></div>
+    ${data.salaries.length?data.salaries.map((s,i)=>`<div class="sal-card"><div class="sal-card-top"><div><div class="sc-name">${s.employer}</div><div class="sc-det">ברוטו: ${fmt(s.gross)} · מס: ${fmt(s.tax||0)} · פנסיה: ${fmt(s.pension||0)}<br>${fmtD(s.date)}</div></div><button class="btn-d" onclick="delSalary(${i})">🗑️</button></div><div class="sc-amt">${fmt(s.net)} נטו</div></div>`).join(''):'<div class="empty"><div class="empty-icon">💼</div>אין משכורות</div>'}`;
+}
+function addSalary(){
+  const emp=document.getElementById('sl-e').value.trim(),gross=parseFloat(document.getElementById('sl-g').value)||0,net=parseFloat(document.getElementById('sl-n').value)||0;
+  if(!emp||!gross){alert('יש למלא מעסיק וברוטו');return;}
+  const s={id:uid(),employer:emp,gross,net,tax:parseFloat(document.getElementById('sl-t').value)||0,pension:parseFloat(document.getElementById('sl-p').value)||0,date:document.getElementById('sl-d').value||today()};
+  data.salaries.push(s);getCurSub().transactions.push({id:uid(),type:'income',amount:net,date:s.date,category:'הכנסה',desc:`משכורת — ${emp}`});
+  save();renderSalary(document.getElementById('sub-modal-body'));updateSubBal();
+}
+function delSalary(i){if(!confirm('למחוק?'))return;data.salaries.splice(i,1);save();renderSalary(document.getElementById('sub-modal-body'));}
+
+// ═══════════════════════════════════════════════
+//  ADD SUB
+// ═══════════════════════════════════════════════
+function openAddSubFrom(sec){
+  addingSec=sec;
+  const l={checking:'הוסף חשבון עו"ש',savings:'הוסף חסכון',investments:'הוסף תיק',cash:'הוסף ארנק'};
+  document.getElementById('addsub-title').textContent=l[sec];
+  ['sub-name','sub-init','sub-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('addsub-overlay').classList.add('active');
+}
+function closeAddSub(e){if(!e||e.target===document.getElementById('addsub-overlay'))document.getElementById('addsub-overlay').classList.remove('active');}
+function saveSubAccount(){
+  const name=document.getElementById('sub-name').value.trim();if(!name){alert('יש להזין שם');return;}
+  data.sections[addingSec].subAccounts.push({id:uid(),name,desc:document.getElementById('sub-desc').value.trim(),initBalance:parseFloat(document.getElementById('sub-init').value)||0,transactions:[]});
+  save();document.getElementById('addsub-overlay').classList.remove('active');
+  document.getElementById('sec-mh-bal').textContent=fmt(getSecBal(addingSec));renderSecBody();
+}
+
+// ═══════════════════════════════════════════════
+//  BACKUP MODAL
+// ═══════════════════════════════════════════════
+function openBackup(tab='gdrive'){curBkTab=tab;document.getElementById('bk-overlay').classList.add('active');renderBkTabs();renderBkBody();}
+function closeBk(e){if(!e||e.target===document.getElementById('bk-overlay'))document.getElementById('bk-overlay').classList.remove('active');}
+function switchBkTab(tab){curBkTab=tab;renderBkTabs();renderBkBody();}
+function renderBkTabs(){['gdrive','local','danger'].forEach(t=>document.getElementById('bkt-'+t).classList.toggle('active',t===curBkTab));}
+function renderBkBody(){const body=document.getElementById('bk-body');if(curBkTab==='gdrive')renderBkGDrive(body);else if(curBkTab==='local')renderBkLocal(body);else renderBkDanger(body);}
+
+function renderBkGDrive(body){
+  const isConn=!!gdToken, last=localStorage.getItem('gd_last');
+  const totalTx=countTx(data);
+  const subs=Object.values(data.sections).reduce((s,sd)=>s+sd.subAccounts.length,0);
+
+  if(!isConn){
+    body.innerHTML=
+      '<div class="gd-status disconn">○ לא מחובר ל-Dropbox</div>'+
+      '<div class="gd-setup">'+
+        '<h4>🔧 הגדרה חד-פעמית — 2 דקות (בלי כרטיס אשראי)</h4>'+
+        '<ol>'+
+          '<li>פתח <a href="https://www.dropbox.com/developers/apps" target="_blank" style="color:#0064dc">dropbox.com/developers/apps</a></li>'+
+          '<li>לחץ <strong>Create app</strong> → Scoped access → Full Dropbox → שם כלשהו → <strong>Create app</strong></li>'+
+          '<li>לשונית <strong>Permissions</strong> → סמן <strong>files.content.write</strong> ו-<strong>files.content.read</strong> → <strong>Submit</strong></li>'+
+          '<li>חזור ללשונית <strong>Settings</strong> → גלול ל-<strong>Generated access token</strong> → לחץ <strong>Generate</strong></li>'+
+          '<li>העתק את ה-Token והדבק כאן:</li>'+
+        '</ol>'+
+        '<div class="gd-input-row">'+
+          '<input type="password" id="db-tok-inp" placeholder="sl.B0abc..." style="direction:ltr">'+
+          '<button onclick="saveTok()">חבר</button>'+
+        '</div>'+
+      '</div>'+
+      '<div id="gd-msg"></div>';
+    return;
+  }
+
+  body.innerHTML=
+    '<div class="gd-status conn">✅ מחובר ל-Dropbox</div>'+
+    '<div class="bk-stats">'+
+      '<div class="bk-stat"><div class="bs-n">'+totalTx+'</div><div class="bs-l">תנועות</div></div>'+
+      '<div class="bk-stat"><div class="bs-n">'+subs+'</div><div class="bs-l">חשבונות</div></div>'+
+      '<div class="bk-stat"><div class="bs-n" style="font-size:.6rem;color:var(--muted);line-height:1.3">'+(last||'—')+'</div><div class="bs-l">סנכרון</div></div>'+
+    '</div>'+
+    '<div class="auto-sync-row">'+
+      '<div><div class="auto-sync-label">⚡ סנכרון אוטומטי</div><div class="auto-sync-sub">שמירה ב-Dropbox אחרי כל שינוי (3 שניות)</div></div>'+
+      '<label class="toggle"><input type="checkbox" id="auto-sync-chk" '+(gdAutoSync?'checked':'')+' onchange="toggleAutoSync(this.checked)"><span class="toggle-slider"></span></label>'+
+    '</div>'+
+    '<button class="bk-btn gd" onclick="gdSave(false)">'+
+      '<span class="bk-icon">📤</span><div class="bk-text">שמור עכשיו ל-Dropbox<div class="bk-sub">מעדכן ניהול_פיננסי.json</div></div>'+
+    '</button>'+
+    '<button class="bk-btn blue" onclick="gdLoad(false)">'+
+      '<span class="bk-icon">📥</span><div class="bk-text">טען מ-Dropbox<div class="bk-sub">שחזר גרסה מהענן</div></div>'+
+    '</button>'+
+    '<button class="bk-btn purple" onclick="gdDisconn()">'+
+      '<span class="bk-icon">🔓</span><div class="bk-text">התנתק והסר Token</div>'+
+    '</button>'+
+    '<div id="gd-msg"></div>';
+}
+
+function renderBkLocal(body){
+  const last=localStorage.getItem('fin8_last')||'לא בוצע';
+  body.innerHTML=`
+    <button class="bk-btn green" onclick="exportJSON()"><span class="bk-icon">💾</span><div class="bk-text">הורד קובץ JSON<div class="bk-sub">שמור בדיסק / Dropbox / אימייל</div></div></button>
+    <button class="bk-btn blue" onclick="importJSON()"><span class="bk-icon">📂</span><div class="bk-text">טען קובץ JSON<div class="bk-sub">שחזר מגיבוי מקומי</div></div></button>
+    <button class="bk-btn purple" onclick="copyJSON()"><span class="bk-icon">📋</span><div class="bk-text">העתק ללוח<div class="bk-sub">הדבק ב-Notes / Docs</div></div></button>
+    <input type="file" id="imp-file" accept=".json" style="display:none" onchange="importFile(this)">
+    <div class="bk-info">גיבוי מקומי אחרון: ${last}</div>`;
+}
+function exportJSON(){const json=JSON.stringify(data,null,2),blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`גיבוי_${new Date().toLocaleDateString('he-IL').replace(/\//g,'-')}.json`;a.click();URL.revokeObjectURL(url);localStorage.setItem('fin8_last',new Date().toLocaleDateString('he-IL'));renderBkLocal(document.getElementById('bk-body'));}
+function importJSON(){document.getElementById('imp-file')?.click();}
+function importFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{doImport(JSON.parse(e.target.result));}catch{alert('קובץ לא תקין');}};r.readAsText(f);inp.value='';}
+function copyJSON(){navigator.clipboard.writeText(JSON.stringify(data,null,2)).then(()=>alert('✓ הועתק')).catch(()=>prompt('העתק:',JSON.stringify(data)));}
+function doImport(parsed){if(!parsed?.sections){alert('קובץ לא תקין');return;}if(!confirm('ייבוא יחליף את הנתונים. להמשיך?'))return;data=parsed;persistLocal();refreshHome();closeBk();alert('✓ יובא!');}
+function renderBkDanger(body){
+  body.innerHTML=`<div style="background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:9px;padding:11px 13px;margin-bottom:11px;font-size:.8rem;color:var(--red);line-height:1.5">⚠️ הפעולות הבאות בלתי הפיכות!<br>מומלץ לגבות לפני.</div>
+    <button class="bk-btn red" onclick="resetAll()"><span class="bk-icon">🗑️</span><div class="bk-text">מחק את כל הנתונים<div class="bk-sub">דרוש אישור כפול</div></div></button>`;
+}
+function resetAll(){if(!confirm('למחוק?\n⚠️ בלתי הפיך!'))return;if(!confirm('אישור אחרון?'))return;['fin8','fin8_last','db_tok','gd_last','gd_auto'].forEach(k=>localStorage.removeItem(k));location.reload();}
+
+// ═══════════════════════════════════════════════
+//  DROPBOX — auto-connect on load if token saved
+// ═══════════════════════════════════════════════
+if(gdToken) gdLoadSilent();
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+document.getElementById('header-date').textContent =
+  new Date().toLocaleDateString('he-IL',{weekday:'short',month:'long',day:'numeric'});
+refreshHome();
+</script>
+</body>
+</html>
