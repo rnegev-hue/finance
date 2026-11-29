@@ -1,0 +1,2249 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניהול תקציב משפחתי</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#6b7280;--line:#e5e9f0;--navy:#152b4a;--blue:#2864dc;--green:#12805c;--red:#d34b55;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Heebo",sans-serif; transition: background 0.3s, color 0.3s;}
+header{background:linear-gradient(110deg,#142943,#244d79);color:#fff;padding:20px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:23px;margin:0 0 5px}.sub{color:#d4deec;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button,.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;transition: 0.2s;}button.secondary{background:#edf2fa;color:#22334d}button.ghost{background:#ffffff1c;color:white;border:1px solid #ffffff50}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 85px)}aside{background:#fff;border-left:1px solid var(--line);padding:18px 12px; transition: 0.3s;}.nav{display:grid;gap:5px}.nav button{background:transparent;color:#344258;text-align:right;font-weight:600}.nav button.active,.nav button:hover{background:#edf3ff;color:#1d56c5}
+main{padding:22px;min-width:0;max-width:1600px;width:100%;margin:auto}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.toolbar h2{margin:0;font-size:22px}.muted{color:var(--muted);font-size:13px}
+.account-group{margin-bottom:18px}.account-header{font-weight:800;font-size:16px;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 3px 12px #1a31500a;min-width:0; transition: 0.3s;}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:24px;font-weight:800;margin-top:9px;direction:ltr;text-align:right}.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th{background:#f0f4fa;color:#43516a;text-align:right;font-weight:700;position:sticky;top:0; transition: 0.3s;z-index:1}td,th{padding:10px 11px;border-bottom:1px solid var(--line)}tbody tr:hover{background:#f8faff}.table-wrap{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:11px}
+#budget .table-wrap th:first-child, #budget .table-wrap td:first-child { position: sticky; right: 0; background: var(--card); z-index: 2; box-shadow: -2px 0 6px #00000014; }
+#budget .table-wrap th:first-child { background: #f0f4fa; z-index: 3; }
+body.dark-mode #budget .table-wrap th:first-child { background: #2c2c2c; }
+#budget .table-wrap tr.budget-sec-row td:first-child { background: #dbeafe; }
+body.dark-mode #budget .table-wrap tr.budget-sec-row td:first-child { background: #1e293b; }
+#budget .table-wrap tr.budget-sub-row td:first-child { background: #fef9c3; }
+body.dark-mode #budget .table-wrap tr.budget-sub-row td:first-child { background: #3b3014; }
+#budget .table-wrap tr.summary-row-annual td:first-child { background: #f0f4fa; }
+body.dark-mode #budget .table-wrap tr.summary-row-annual td:first-child { background: #263244; }
+#budget .table-wrap tr.summary-row-avg td:first-child { background: #fff7e6; }
+body.dark-mode #budget .table-wrap tr.summary-row-avg td:first-child { background: #3b3014; }
+input,select,textarea{border:1px solid #d9e0ea;border-radius:8px;padding:9px;background:#fff;color:var(--ink);font:inherit;min-width:0; transition: 0.3s;}input:focus,select:focus{outline:2px solid #bfd2ff;border-color:#6790e8}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:12px}.field{display:grid;gap:5px;font-size:12px;color:var(--muted)}.field input,.field select{width:100%}
+.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;background:#edf2fa;color:#40516d}.income{color:var(--green);font-weight:700}.expense{color:var(--red);font-weight:700}
+.hidden{display:none!important}.monthbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}.monthbar button{background:#e8edf5;color:#35445b}.monthbar button.active{background:var(--navy);color:#fff}
+.notice{padding:12px;border-radius:10px;background:#fff7e6;color:#76521a;font-size:13px;margin:12px 0;border:1px solid #f3dfb5}
+
+/* עיצוב אקורדיון אשראי */
+.credit-month-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 3px 12px #1a31500a; transition: 0.2s; }
+.credit-month-header { padding: 15px 18px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; flex-wrap: wrap; gap: 12px; transition: background 0.2s; }
+.credit-month-header:hover { background: #f8faff; }
+body.dark-mode .credit-month-header:hover { background: #262626; }
+.credit-month-title { font-weight: 800; font-size: 16px; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+.credit-month-totals { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.credit-month-totals span { display: inline-flex; align-items: center; gap: 5px; }
+.credit-month-body { padding: 0 16px 16px; border-top: 1px solid var(--line); background: var(--bg); }
+
+/* מצב לילה */
+body.dark-mode { --bg:#121212; --card:#1e1e1e; --ink:#e0e0e0; --muted:#a0a0a0; --line:#333; --navy:#60a5fa; --blue:#3b82f6; --green:#2ecc71; --red:#e74c3c; --amber:#f1c40f; }
+body.dark-mode aside { background:#1e1e1e; }
+body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background:#2c2c2c; color:#e0e0e0; border-color:#444; }
+body.dark-mode th { background:#2c2c2c; color:#e0e0e0; }
+body.dark-mode tbody tr:hover { background:#2a2a2a; }
+body.dark-mode .notice { background:#332b00; border-color:#665200; color:#ffd700; }
+body.dark-mode dialog { background:var(--card); color:var(--ink); border:1px solid var(--line); }
+body.dark-mode .nav button { color:#a0a0a0; }
+body.dark-mode .nav button.active, body.dark-mode .nav button:hover { background:#2c3e50; color:#fff; }
+body.dark-mode .monthbar button { background:#2c2c2c; color:#aaa; }
+body.dark-mode .monthbar button.active { background:var(--navy); color:#fff; }
+body.dark-mode button.secondary { background:#333; color:#e0e0e0; }
+body.dark-mode .pill { background:#333; color:#ccc; }
+
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{border-left:0;border-bottom:1px solid var(--line);padding:8px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){header{padding:16px}main{padding:13px}.cards{gap:8px}.card{padding:12px}.metric{font-size:20px}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar h2{font-size:19px}}
+
+tr[draggable="true"] { cursor: grab; }
+tr[draggable="true"]:active { cursor: grabbing; }
+tr.drag-over { background: #e2e8f0 !important; }
+body.dark-mode tr.drag-over { background: #3a3a3a !important; }
+.lock-btn { background: #edf2fa; color: #22334d; border: 1px solid #d9e0ea; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.lock-btn.locked { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+body.dark-mode .lock-btn { background: #2c2c2c; color: #e0e0e0; border-color: #444; }
+body.dark-mode .lock-btn.locked { background: #451a1a; color: #fca5a5; border-color: #7f1d1d; }
+.standing-badge { display: inline-block; background: #e0f2fe; color: #0369a1; border-radius: 12px; padding: 2px 7px; font-size: 10px; font-weight: 700; margin-right: 5px; }
+body.dark-mode .standing-badge { background: #0c4a6e; color: #7dd3fc; }
+tr.summary-row-annual, tr.summary-row-annual:hover { background: #f0f4fa !important; color: var(--ink) !important; font-weight: 800; }
+tr.summary-row-avg, tr.summary-row-avg:hover { background: #fff7e6 !important; color: #76521a !important; font-weight: 800; }
+body.dark-mode tr.summary-row-annual, body.dark-mode tr.summary-row-annual:hover { background: #263244 !important; color: #f1f5f9 !important; }
+body.dark-mode tr.summary-row-avg, body.dark-mode tr.summary-row-avg:hover { background: #3b3014 !important; color: #fde68a !important; }
+tr.budget-sec-row, tr.budget-sec-row:hover { background: #dbeafe !important; color: #1e3a8a !important; font-weight: 800; }
+body.dark-mode tr.budget-sec-row, body.dark-mode tr.budget-sec-row:hover { background: #1e293b !important; color: #93c5fd !important; }
+tr.budget-sub-row, tr.budget-sub-row:hover { background: #fef9c3 !important; color: #713f12 !important; font-weight: 800; }
+body.dark-mode tr.budget-sub-row, body.dark-mode tr.budget-sub-row:hover { background: #3b3014 !important; color: #fde68a !important; }
+.budget-cur-col { border-right: 2px solid var(--blue) !important; }
+.budget-mini-inp { width: 82px; padding: 5px 6px; font-size: 12px; text-align: left; direction: ltr; }
+
+</style>
+<script>
+function toggleCreditOptions() { 
+  const acc = document.getElementById("fAccount");
+  const wrap = document.getElementById("installmentsWrap");
+  const startWrap = document.getElementById("startInstWrap");
+  if(acc && wrap) { 
+    const isCredit = acc.value === "אשראי";
+    wrap.style.display = isCredit ? "grid" : "none"; 
+    if(startWrap) startWrap.style.display = isCredit ? "grid" : "none";
+  }
+}
+
+function toggleDirectionOptions(presetDir = '') {
+  const typeEl = document.getElementById("fType");
+  const wrap = document.getElementById("fDirectionWrap");
+  const lbl = document.getElementById("fDirectionLabel");
+  const sel = document.getElementById("fDirection");
+  if(!typeEl || !wrap || !sel) return;
+  const t = typeEl.value;
+  if(t === "חיסכון" || t === "השקעה") {
+    wrap.style.display = "grid";
+    if(lbl) lbl.textContent = t === "חיסכון" ? "פעולה בחיסכון" : "פעולה בהשקעה";
+    sel.innerHTML = '<option value="deposit">הפקדה (+)</option><option value="withdraw">משיכה (-)</option>';
+    sel.value = (presetDir === "withdraw") ? "withdraw" : "deposit";
+  } else if(t === "העברה") {
+    wrap.style.display = "grid";
+    if(lbl) lbl.textContent = "כיוון העברה";
+    sel.innerHTML = '<option value="out">יציאה / שליחה (-)</option><option value="in">כניסה / קבלה (+)</option>';
+    sel.value = (presetDir === "in") ? "in" : "out";
+  } else {
+    wrap.style.display = "none";
+    sel.innerHTML = "";
+  }
+}
+</script>
+</head>
+<body>
+<header><div><h1>ניהול תקציב משפחתי</h1><div class="sub">מערכת מעקב הכנסות, הוצאות וחיסכון רב-שנתית</div></div>
+<div class="actions"><button class="ghost" onclick="downloadBackup()">הורדת גיבוי JSON</button><label class="btn ghost" for="backupFile">שחזור מגיבוי JSON</label><input id="backupFile" type="file" accept=".json" hidden><button id="headerAddBtn" class="hidden" onclick="openAddCurrentPage()">＋ הוספת תנועה</button></div></header>
+<div class="layout"><aside><div class="nav">
+<button class="active" data-page="dashboard">▦ פאנל ראשי</button>
+<button data-page="transactions">⇄ תנועות בנק</button>
+<button data-page="fixed">⟳ ממוצע קבועות</button>
+<button data-page="budget">◎ תקציב ויעדים</button>
+<button data-page="reports">▥ דוחות והשוואות</button>
+<button data-page="credit">💳 אשראי</button>
+<button data-page="savings">💰 חסכונות</button>
+<button data-page="investments">📈 השקעות</button>
+<button data-page="settings">⚙ הגדרות ונתונים</button>
+</div></aside><main>
+<section id="dashboard" class="page">
+<div class="toolbar"><div><h2>פאנל ראשי</h2><div class="muted">תמונת מצב של התקציב המשפחתי (צפייה בלבד)</div></div><input type="month" id="dashMonth"></div>
+
+<!-- חשבון שלי -->
+<div class="account-group">
+  <div class="account-header">👤 חשבון שלי</div>
+  <div class="cards">
+    <div class="card"><div class="metric-label">יתרת פתיחה</div><div class="metric" id="mOpeningMe">₪0</div></div>
+    <div class="card"><div class="metric-label">הוצאות החודש (מהבנק)</div><div class="metric red" id="mExpenseMe">₪0</div></div>
+    <div class="card"><div class="metric-label">השקעות + חסכונות (החודש)</div><div class="metric blue" id="mInvestMe">₪0</div></div>
+    <div class="card"><div class="metric-label">אשראי לחיוב החודש</div><div class="metric" style="color:var(--amber)" id="mCreditMe">₪0</div></div>
+    <div class="card"><div class="metric-label">יתרה עדכנית (בנק)</div><div class="metric green" id="mBalanceMe">₪0</div></div>
+  </div>
+</div>
+
+<!-- חשבון יפית -->
+<div class="account-group">
+  <div class="account-header">👤 חשבון יפית</div>
+  <div class="cards">
+    <div class="card"><div class="metric-label">יתרת פתיחה</div><div class="metric" id="mOpeningYafit">₪0</div></div>
+    <div class="card"><div class="metric-label">הוצאות החודש (מהבנק)</div><div class="metric red" id="mExpenseYafit">₪0</div></div>
+    <div class="card"><div class="metric-label">השקעות + חסכונות (החודש)</div><div class="metric blue" id="mInvestYafit">₪0</div></div>
+    <div class="card"><div class="metric-label">אשראי לחיוב החודש</div><div class="metric" style="color:var(--amber)" id="mCreditYafit">₪0</div></div>
+    <div class="card"><div class="metric-label">יתרה עדכנית (בנק)</div><div class="metric green" id="mBalanceYafit">₪0</div></div>
+  </div>
+</div>
+
+<!-- סה"כ יתרות מצטברות -->
+<div class="account-group">
+  <div class="account-header">🏦 סה"כ יתרות מצטברות (חסכונות והשקעות)</div>
+  <div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="card"><div class="metric-label">סה״כ חסכונות נטו (מצטבר)</div><div class="metric blue" id="mTotalSavingsAll">₪0</div></div>
+    <div class="card"><div class="metric-label">סה״כ השקעות נטו (מצטבר)</div><div class="metric blue" id="mTotalInvestAll">₪0</div></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:14px"><h3 class="section-title">תנועות בנק אחרונות ביומן (צפייה בלבד)</h3><div class="table-wrap"><table><thead><tr><th>תאריך</th><th>סוג</th><th>קטגוריה</th><th>תיאור</th><th>בן משפחה</th><th>סכום</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+</section>
+
+<section id="transactions" class="page hidden">
+<div class="toolbar">
+  <div><h2>תנועות בנק</h2><div class="muted">יומן תנועות בנק ומעקב חודשי לתזרים העו"ש לפי חשבון</div></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <button type="button" id="bankTxLockBtn" class="lock-btn" onclick="toggleLockBankFromTxTab()">🔓 חודש פתוח</button>
+    <input type="month" id="txMonthPick">
+    <button id="addBankTxBtn" onclick="openAdd('בנק')">＋ תנועת בנק חדשה</button>
+  </div>
+</div>
+
+<div class="monthbar" id="txAccountBar">
+  <button class="active" data-tx-person="הכול">משותף</button>
+  <button data-tx-person="שלי">שלי</button>
+  <button data-tx-person="יפית">יפית</button>
+</div>
+
+<div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+  <div class="card"><div class="metric-label">הכנסות נטו לעו"ש</div><div class="metric green" id="txMonIn">₪0</div></div>
+  <div class="card"><div class="metric-label">הוצאות מהבנק</div><div class="metric red" id="txMonOut">₪0</div></div>
+  <div class="card"><div class="metric-label">הפרשות לחיסכון/השקעה</div><div class="metric blue" id="txMonSave">₪0</div></div>
+  <div class="card"><div class="metric-label">תזרים העו"ש החודשי</div><div class="metric" id="txMonNet">₪0</div></div>
+</div>
+
+<div class="card">
+  <div class="formgrid" style="margin-bottom:13px">
+    <label class="field">חיפוש<input id="searchTx" placeholder="חיפוש בתיאור או בקטגוריה"></label>
+    <label class="field">סוג<select id="filterType"><option value="">הכול</option><option>הכנסה</option><option>הוצאה</option><option>משכורת</option><option>העברה</option><option>חיסכון</option><option>השקעה</option><option>חשבונות</option><option>כרטיס אשראי</option></select></label>
+    <label class="field">תצוגת חודש<select id="filterMonthMode"><option value="month">לפי חודש נבחר</option><option value="all">כל החודשים</option></select></label>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>תאריך</th><th>סוג</th><th>קטגוריה</th><th>תיאור</th><th>בן משפחה</th><th>אמצעי תשלום</th><th>סכום</th><th>פעולות</th></tr></thead>
+      <tbody id="txRows"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<section id="fixed" class="page hidden">
+<div class="toolbar">
+  <div><h2>ממוצע קבועות</h2><div class="muted">מעקב שנתי לפי קטגוריות (בנק ואשראי פעילים) כולל סיכום שנתי וממוצע</div></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <select id="fixedAvgYear"></select>
+    <select id="fixedParamCatSelect"></select>
+    <button type="button" onclick="addFixedParam()">＋ הוסף קטגוריה למעקב</button>
+  </div>
+</div>
+<div id="fixedActiveParamsBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead id="fixedAvgHead"></thead>
+      <tbody id="fixedAvgBody"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+<section id="budget" class="page hidden">
+<div class="toolbar">
+  <div><h2>תקציב ויעדים</h2><div class="muted">תכנון ומעקב 12 חודשים — חודש שעבר לפי בנק בלבד, חודש נוכחי (יעד + נוכחי) וחודשים הבאים לתכנון ידני</div></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <select id="budgetOwnerSelect">
+      <option value="משותף">משותף</option>
+      <option value="שלי">שלי</option>
+      <option value="יפית">יפית</option>
+    </select>
+    <select id="budgetYearSelect"></select>
+    <button type="button" onclick="openBudgetDialog()">＋ הוספת מדד / יעד</button>
+  </div>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead id="budgetMatrixHead"></thead>
+      <tbody id="budgetMatrixBody"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<section id="reports" class="page hidden"><div class="toolbar"><div><h2>דוחות והשוואות</h2><div class="muted">סיכום שנתי לתזרים העו"ש בבנק</div></div><select id="reportYear"></select></div><div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="card"><div class="metric-label">סה״כ הכנסות בנקאיות</div><div class="metric green" id="yearIn">₪0</div></div><div class="card"><div class="metric-label">סה״כ הוצאות מהבנק</div><div class="metric red" id="yearOut">₪0</div></div><div class="card"><div class="metric-label">סה״כ חיסכון והשקעה</div><div class="metric blue" id="yearSave">₪0</div></div><div class="card"><div class="metric-label">ממוצע תזרים חודשי</div><div class="metric" id="yearAvg">₪0</div></div></div><div class="card"><h3 class="section-title">סיכום תזרים עו"ש לפי חודש</h3><div class="table-wrap"><table><thead><tr><th>חודש</th><th>הכנסות לעו"ש</th><th>הוצאות מעו"ש</th><th>חיסכון והשקעה</th><th>עודף/גרעון בעו"ש</th></tr></thead><tbody id="yearRows"></tbody></table></div></div><div class="notice">דוחות אלו מסכמים את התנועות הפיזיות בחשבון הבנק שלך בלבד ואינם כוללים התחייבויות אשראי עתידיות שטרם שולמו.</div></section>
+
+<section id="credit" class="page hidden">
+<div class="toolbar"><div><h2>אשראי</h2><div class="muted">פירוט עסקאות וחיובים בכרטיסי אשראי לפי חודשים (לחץ על חודש לפתיחת הפירוט)</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="secondary" onclick="toggleAllCreditMonths()">פרוש/כווץ הכל</button><button type="button" class="secondary" onclick="openStandingOrderDialog()">⟳ הוספת הוראת קבע</button><button onclick="openAdd('אשראי')">＋ עסקת אשראי חדשה</button></div></div>
+<div id="creditMonthlyContainer"></div>
+</section>
+
+<section id="savings" class="page hidden">
+<div class="toolbar"><div><h2>חסכונות</h2><div class="muted">מעקב חסכונות משפחתיים לפי קטגוריות וחשבונות</div></div><button onclick="openAdd('בנק', 'חיסכון')">＋ הפקדה לחיסכון</button></div>
+
+<div class="account-group">
+  <div class="account-header">📊 סיכום חסכונות לפי סוג (סה״כ)</div>
+  <div class="cards" id="savingsSummaryCards" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))"></div>
+</div>
+
+<div class="account-group">
+  <div class="account-header">👤 פירוט חסכונות לפי חשבון</div>
+  <div class="cards" id="savingsAccountCards" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))"></div>
+</div>
+
+<div class="card"><h3 class="section-title">פירוט הפקדות ומשיכות לחסכון</h3>
+<div class="table-wrap"><table><thead><tr><th>תאריך</th><th>סוג</th><th>קטגוריה</th><th>תיאור</th><th>בן משפחה</th><th>חשבון</th><th>סכום</th><th>פעולות</th></tr></thead><tbody id="savingsRows"></tbody></table></div></div>
+</section>
+
+<section id="investments" class="page hidden">
+<div class="toolbar"><div><h2>השקעות</h2><div class="muted">מעקב השקעות שנתי</div></div><div style="display:flex;gap:8px;align-items:center"><select id="investYear"></select><button onclick="openAdd('בנק', 'השקעה')">＋ פעולת השקעה</button></div></div>
+<div class="cards"><div class="card"><div class="metric-label">השקעות בשנה הנבחרת (נטו)</div><div class="metric blue" id="yearInvestAmt">₪0</div></div></div>
+<div class="cards" id="investCategoryCards" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))"></div>
+<div class="card"><h3 class="section-title">פירוט פעולות השקעה</h3>
+<div class="table-wrap"><table><thead><tr><th>תאריך</th><th>סוג</th><th>קטגוריה</th><th>תיאור</th><th>בן משפחה</th><th>חשבון</th><th>סכום</th><th>פעולות</th></tr></thead><tbody id="investRows"></tbody></table></div></div>
+</section>
+
+<section id="settings" class="page hidden"><div class="toolbar"><div><h2>הגדרות ונתונים</h2><div class="muted">גיבוי, שחזור ויתרות פתיחה</div></div></div>
+<div class="card" style="margin-bottom:14px">
+  <h3 class="section-title">תצוגה</h3>
+  <button type="button" class="secondary" onclick="toggleTheme()" id="themeBtn">עבור למצב לילה 🌙</button>
+</div>
+<div class="card" style="margin-bottom:14px">
+  <h3 class="section-title">הגדרות חשבונות ואשראי</h3>
+  <p class="muted">הגדר את יתרות הפתיחה לתחילת שנת 2026 עבור כל חשבון. סכומים אלו משמשים כבסיס קבוע לחישוב יתרת הפתיחה והיתרה העדכנית לאורך כל החודשים והשנים.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px">
+    <label class="field">יתרת פתיחה – שלי ₪<input type="number" step="0.01" id="initBalMe" placeholder="0.00"></label>
+    <label class="field">יום חיוב אשראי – שלי (1-31)<input type="number" min="1" max="31" id="creditDayMe" placeholder="10"></label>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px">
+    <label class="field">יתרת פתיחה – יפית ₪<input type="number" step="0.01" id="initBalYafit" placeholder="0.00"></label>
+    <label class="field">יום חיוב אשראי – יפית (1-31)<input type="number" min="1" max="31" id="creditDayYafit" placeholder="10"></label>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center">
+    <button type="button" onclick="saveInitialBalances()">שמור הגדרות</button>
+    <span id="initBalMsg" style="color:var(--green);font-size:13px;align-self:center"></span>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:14px">
+  <h3 class="section-title">יתרות פתיחה לחסכונות והשקעות (תחילת 2026)</h3>
+  <p class="muted">בחר תוכנית/קטגוריה מתוך הרשימה, בחר חשבון (שלי / יפית / משותף) והזן יתרת פתיחה ל-01/01/2026. יתרות אלו נכללות בחישוב היתרות המצטברות ובכרטיסים.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-bottom:14px">
+    <label class="field">סוג יתרה
+      <select id="openAssetKind">
+        <option value="חיסכון">חיסכון</option>
+        <option value="השקעה">השקעה</option>
+      </select>
+    </label>
+    <label class="field">קטגוריה / תוכנית מהרשימה
+      <select id="openAssetCat"></select>
+    </label>
+    <label class="field">חשבון / בן משפחה
+      <select id="openAssetPerson">
+        <option value="שלי">שלי</option>
+        <option value="יפית">יפית</option>
+        <option value="משותף">משותף</option>
+      </select>
+    </label>
+    <label class="field">יתרת פתיחה ₪ (01/01/2026)
+      <input type="number" step="0.01" id="openAssetAmt" placeholder="0.00">
+    </label>
+    <div>
+      <button type="button" onclick="addOrUpdateOpeningAsset()" style="width:100%">＋ הוסף / עדכן יתרה</button>
+    </div>
+  </div>
+  <div id="openingAssetMsg" style="color:var(--green);font-size:13px;margin-bottom:10px"></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>סוג</th><th>קטגוריה / תוכנית</th><th>חשבון</th><th>יתרת פתיחה (01/01/2026)</th><th>פעולות</th></tr></thead>
+      <tbody id="openingAssetsRows"></tbody>
+    </table>
+  </div>
+</div>
+<div class="card"><h3 class="section-title">גיבוי ושחזור נתונים</h3><p class="muted">הורד קובץ גיבוי מלא (JSON) הכולל את כל התנועות, ההגדרות, החסכונות, ההשקעות והיעדים, או שחזר נתונים מקובץ גיבוי קיים.</p><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="downloadBackup()">הורדת גיבוי JSON</button> <label class="btn" for="backupFile">שחזור מגיבוי JSON</label></div></div>
+</section>
+</main></div>
+
+
+
+<dialog id="budgetDialog" style="border:0;border-radius:16px;width:min(580px,94vw);padding:22px;box-shadow:0 20px 80px #152b4a44">
+  <form id="budgetForm">
+    <h2 style="margin-top:0">הוספת מדד למעקב בטבלת תקציב ויעדים</h2>
+    <div class="formgrid">
+      <label class="field">קבוצה בטבלה
+        <select id="bGroup">
+          <option value="expense">הוצאות / חשבונות</option>
+          <option value="saving">חסכונות / השקעות</option>
+          <option value="income">הכנסות / משכורת</option>
+          <option value="misc">שונות</option>
+        </select>
+      </label>
+      <label class="field">מדד מתוך סוג / קטגוריות
+        <select id="bMetricPick"></select>
+      </label>
+      <label class="field">יעד חודשי התחלתי ₪ (אופציונלי)
+        <input type="number" step="0.01" id="bAmount" placeholder="0.00">
+      </label>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-start;margin-top:18px">
+      <button type="submit">הוסף לטבלה</button>
+      <button type="button" class="secondary" onclick="document.getElementById('budgetDialog').close()">ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="soDialog" style="border:0;border-radius:16px;width:min(680px,94vw);padding:22px;box-shadow:0 20px 80px #152b4a44">
+  <form id="soForm">
+    <h2 style="margin-top:0">הוספת הוראת קבע בכרטיס אשראי</h2>
+    <p class="muted" style="margin-top:-8px;margin-bottom:14px">החיוב ייווצר כ<strong>מנוטרל</strong> בכל חודש החל מחודש ההתחלה (בכפוף לחודשים נעולים), ותוכל להפעיל ולערוך את סכום החיוב בפועל בכל חודש.</p>
+    <div class="formgrid">
+      <label class="field">חודש התחלה לחיוב
+        <input required type="month" id="soStartMonth">
+      </label>
+      <label class="field">יום חיוב בחודש (1–31)
+        <input required type="number" min="1" max="31" value="10" id="soDay">
+      </label>
+      <label class="field">סוג
+        <select id="soType">
+          <option>הוצאה</option>
+          <option>העברה</option>
+          <option>חיסכון</option>
+          <option>השקעה</option>
+        </select>
+      </label>
+      <label class="field">קטגוריה
+        <select required id="soCat"></select>
+      </label>
+      <label class="field">סכום משוער / רגיל ₪
+        <input required type="number" min="0" step="0.01" id="soAmount">
+      </label>
+      <label class="field">תיאור (למשל ביטוח / מנוי)
+        <input required id="soDesc" placeholder="שם השירות / הוראת הקבע">
+      </label>
+      <label class="field">מי ביצע
+        <select id="soPerson">
+          <option>שלי</option>
+          <option>יפית</option>
+        </select>
+      </label>
+      <label class="field">הערות
+        <input id="soNotes">
+      </label>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-start;margin-top:18px">
+      <button type="submit">צור הוראת קבע</button>
+      <button type="button" class="secondary" onclick="document.getElementById('soDialog').close()">ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="txDialog" style="border:0;border-radius:16px;width:min(800px,94vw);padding:22px;box-shadow:0 20px 80px #152b4a44"><form id="txForm"><h2 id="txDialogTitle" style="margin-top:0">הוספת תנועה</h2><div class="formgrid">
+<label class="field"><span id="fDateLabel">תאריך פעולה</span><input required type="date" id="fDate"></label>
+<label class="field">סוג<select id="fType" onchange="toggleDirectionOptions()"><option>הוצאה</option><option>הכנסה</option><option>משכורת</option><option>העברה</option><option>חיסכון</option><option>השקעה</option><option>חשבונות</option><option>כרטיס אשראי</option></select></label>
+<label class="field" id="fDirectionWrap" style="display:none"><span id="fDirectionLabel">כיוון פעולה</span><select id="fDirection"></select></label>
+<label class="field">קטגוריה<div style="display:flex;gap:7px;align-items:center"><select required id="fCat" style="flex:1;min-width:0"></select><button type="button" class="secondary" onclick="addCategory()" style="white-space:nowrap;padding:10px;" title="הוסף קטגוריה">＋</button><button type="button" class="secondary" onclick="deleteCategory()" style="white-space:nowrap;padding:10px;background:#fff0f0;color:#b33" title="מחק קטגוריה">🗑</button></div></label>
+<label class="field"><span id="fAmountLabel">סכום ₪</span><input required type="number" min="0" step="0.01" id="fAmount"></label>
+<label class="field">תיאור<input id="fDesc"></label>
+<label class="field">מי ביצע<select id="fPerson"><option>שלי</option><option>יפית</option></select></label>
+<label class="field" id="accountFieldWrap" style="display:none">אמצעי תשלום<input id="fAccount" readonly style="font-weight:700"></label>
+<label class="field" id="installmentsWrap" style="display:none">סה״כ תשלומים בעסקה<input type="number" min="1" max="60" value="1" id="fInstallments"></label>
+<label class="field" id="startInstWrap" style="display:none">החל מתשלום מס׳ (למשל 4)<input type="number" min="1" max="60" value="1" id="fStartInstallment"></label>
+<label class="field">הערות<input id="fNotes"></label></div>
+<div style="display:flex;gap:8px;justify-content:flex-start;margin-top:18px"><button type="submit">שמירה ביומן</button><button type="button" class="secondary" onclick="cancelEdit()">ביטול</button></div></form></dialog>
+
+<script>
+const months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const defaultCats = ['משכורת','משכנתא','ארנונה','חשמל','מים','כרטיס אשראי','חסכונות','השקעות','בטחונות','רכב','אירועים','בריאות','קניות'];
+
+let state = JSON.parse(localStorage.getItem('familyBudgetV1') || '{}');
+state.transactions = state.transactions || [];
+state.fixed = state.fixed || [];
+state.fixedAvgCategories = state.fixedAvgCategories || [];
+state.budgets = state.budgets || [];
+state.budgetMatrixItems = state.budgetMatrixItems || [];
+state.budgetPlanTargets = state.budgetPlanTargets || {};
+state.budgetManualAdjustments = state.budgetManualAdjustments || {};
+state.initialBalanceMe = Number(state.initialBalanceMe ?? state.initialBalance ?? 0);
+state.initialBalanceYafit = Number(state.initialBalanceYafit ?? 0);
+state.creditDayMe = Number(state.creditDayMe || 10);
+state.creditDayYafit = Number(state.creditDayYafit || 10);
+state.theme = state.theme || 'light';
+state.openingAssets = state.openingAssets || [];
+state.lockedBankMonths = state.lockedBankMonths || [...(state.lockedMonths || [])];
+state.lockedCreditCardMonths = state.lockedCreditCardMonths || [];
+if (Array.isArray(state.lockedCreditMonths) && state.lockedCreditMonths.length) {
+  state.lockedCreditMonths.forEach(m => {
+    const keyMe = `${m}|||שלי`;
+    const keyYafit = `${m}|||יפית`;
+    if (!state.lockedCreditCardMonths.includes(keyMe)) state.lockedCreditCardMonths.push(keyMe);
+    if (!state.lockedCreditCardMonths.includes(keyYafit)) state.lockedCreditCardMonths.push(keyYafit);
+  });
+  state.lockedCreditMonths = [];
+}
+state.standingOrders = state.standingOrders || [];
+state.categories = [...new Set([...defaultCats, ...(state.categories||[]), ...state.transactions.map(t=>t.category).filter(Boolean), ...state.openingAssets.map(a=>a.category).filter(Boolean)])];
+state.categories.sort((a,b) => String(a).localeCompare(String(b), 'he'));
+
+if(state.theme === 'dark') document.body.classList.add('dark-mode');
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  document.body.classList.toggle('dark-mode', state.theme === 'dark');
+  let btn = document.getElementById('themeBtn');
+  if(btn) btn.textContent = state.theme === 'dark' ? 'עבור למצב יום ☀️' : 'עבור למצב לילה 🌙';
+  save();
+}
+
+let currentPerson = 'הכול';
+let txAccountFilter = 'הכול';
+let currentPage = 'dashboard';
+let draggedId = null;
+let editingBackup = null;
+let openCreditMonths = new Set();
+
+const money = n => '₪' + Number(n||0).toLocaleString('he-IL',{maximumFractionDigits:2});
+
+function formatDateDMY(dStr) {
+  if(!dStr) return '';
+  const clean = String(dStr).slice(0, 10);
+  const parts = clean.split('-');
+  if(parts.length === 3 && parts[0].length === 4) {
+    return `${parts[2]}-${parts[1]}-${parts[0]}`;
+  }
+  return clean;
+}
+
+
+function getCurYM(){
+  let d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+
+function isBankTx(x) {
+  return x.account !== 'אשראי';
+}
+
+const save = () => { localStorage.setItem('familyBudgetV1', JSON.stringify(state)); renderAll(); };
+
+function getEffectiveType(x) {
+  if(!x) return '';
+  if(x.type === 'משיכה מחיסכון') return 'חיסכון';
+  if(x.type === 'משיכה מהשקעה') return 'השקעה';
+  return x.type || '';
+}
+
+function getEffectiveDirection(x) {
+  if(!x) return '';
+  const effType = getEffectiveType(x);
+  if(effType === 'חיסכון' || effType === 'השקעה') {
+    if(x.type === 'משיכה מחיסכון' || x.type === 'משיכה מהשקעה' || x.direction === 'withdraw') return 'withdraw';
+    return 'deposit';
+  }
+  if(effType === 'העברה') {
+    return x.direction === 'in' ? 'in' : 'out';
+  }
+  return '';
+}
+
+function getDirectionBadgeText(x) {
+  const effType = getEffectiveType(x);
+  const dir = getEffectiveDirection(x);
+  if(effType === 'חיסכון' || effType === 'השקעה') {
+    return dir === 'withdraw' ? 'משיכה' : 'הפקדה';
+  }
+  if(effType === 'העברה') {
+    return dir === 'in' ? 'נכנסת' : 'יוצאת';
+  }
+  return '';
+}
+
+// החרגת עסקאות אשראי מחישובי עו"ש רגילים
+const sums = (arr, type) => arr.filter(x => {
+  if(!isBankTx(x) || x.disabled) return false;
+  const effType = getEffectiveType(x);
+  const dir = getEffectiveDirection(x);
+  if(type === 'הוצאה') return effType === 'הוצאה' || effType === 'חשבונות' || effType === 'כרטיס אשראי';
+  if(type === 'הכנסה') return effType === 'הכנסה' || effType === 'משכורת';
+  if(type === 'העברה') return effType === 'העברה' && dir === 'out';
+  if(type === 'העברה נכנסת') return effType === 'העברה' && dir === 'in';
+  if(type === 'חיסכון') return effType === 'חיסכון' && dir === 'deposit';
+  if(type === 'משיכה מחיסכון') return effType === 'חיסכון' && dir === 'withdraw';
+  if(type === 'השקעה') return effType === 'השקעה' && dir === 'deposit';
+  if(type === 'משיכה מהשקעה') return effType === 'השקעה' && dir === 'withdraw';
+  return effType === type;
+}).reduce((s, x) => s + Number(x.amount||0), 0);
+
+function monthData(ym, person='הכול') {
+  return state.transactions.filter(x => (x.date||'').slice(0,7) === ym && (person === 'הכול' || x.person === person || x.person === 'משותף'));
+}
+
+function getAccountTotals(txList, personKey) {
+  let inc=0, exp=0, sav=0, invest=0, credit=0;
+  for(let x of txList) {
+    if(x.disabled) continue;
+    let factor = 0;
+    if(x.person === personKey) factor = 1;
+    else if(x.person === 'משותף' || !x.person) factor = 0.5;
+    if(!factor) continue;
+    
+    let amt = Number(x.amount || 0) * factor;
+    const effType = getEffectiveType(x);
+    const dir = getEffectiveDirection(x);
+    
+    // ניהול אשראי במנותק מעו"ש (זיכוי / משיכה / העברה נכנסת מקטינים את החיוב החודשי)
+    if(x.account === 'אשראי') {
+      const isCreditRefund = (
+        effType === 'הכנסה' ||
+        effType === 'משכורת' ||
+        ((effType === 'חיסכון' || effType === 'השקעה') && dir === 'withdraw') ||
+        (effType === 'העברה' && dir === 'in')
+      );
+      if(isCreditRefund) {
+        credit -= amt;
+      } else {
+        credit += amt;
+      }
+      continue;
+    }
+    
+    // חישובי בנק
+    if(
+      effType === 'הכנסה' ||
+      effType === 'משכורת' ||
+      ((effType === 'חיסכון' || effType === 'השקעה') && dir === 'withdraw') ||
+      (effType === 'העברה' && dir === 'in')
+    ) {
+      inc += amt;
+    } else if(
+      effType === 'הוצאה' ||
+      (effType === 'העברה' && dir === 'out') ||
+      effType === 'חשבונות' ||
+      effType === 'כרטיס אשראי'
+    ) {
+      exp += amt;
+    } else if((effType === 'חיסכון' || effType === 'השקעה') && dir === 'deposit') {
+      sav += amt;
+    }
+    
+    if(effType === 'חיסכון' || effType === 'השקעה') {
+      invest += (dir === 'withdraw' ? -amt : amt);
+    } else if((x.category||'').includes('שקע') || (x.category||'').includes('חסכ')) {
+      invest += amt;
+    }
+  }
+  return { inc, exp, sav, invest, credit, net: inc - exp - sav };
+}
+
+function saveInitialBalances() {
+  state.initialBalanceMe = Number(document.getElementById('initBalMe').value || 0);
+  state.initialBalanceYafit = Number(document.getElementById('initBalYafit').value || 0);
+  state.creditDayMe = Number(document.getElementById('creditDayMe').value || 10);
+  state.creditDayYafit = Number(document.getElementById('creditDayYafit').value || 10);
+  save();
+  let msg = document.getElementById('initBalMsg');
+  if(msg){ msg.textContent = 'ההגדרות נשמרו בהצלחה!'; setTimeout(()=>msg.textContent='', 3000); }
+}
+
+function getBillingDate(purchaseDateStr, person, monthOffset = 0) {
+  let pDate = new Date(purchaseDateStr);
+  let day = pDate.getDate();
+  let bDay = person === 'יפית' ? state.creditDayYafit : (person === 'שלי' ? state.creditDayMe : 10);
+  let startMonthOffset = (day > bDay) ? 1 : 0;
+  let targetDate = new Date(pDate.getFullYear(), pDate.getMonth() + startMonthOffset + monthOffset, bDay);
+  
+  let mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+  let dd = String(targetDate.getDate()).padStart(2, '0');
+  return `${targetDate.getFullYear()}-${mm}-${dd}`;
+}
+
+
+function isOpeningActiveForYM(ym) {
+  return !ym || ym >= '2026-01';
+}
+
+function getOpeningAssetsByKind(kind, ym = '') {
+  if(!isOpeningActiveForYM(ym)) return [];
+  return (state.openingAssets || []).filter(a => a.kind === kind && Math.abs(Number(a.amount || 0)) > 0.0001);
+}
+
+function renderOpeningAssetSelect() {
+  const sel = document.getElementById('openAssetCat');
+  if(!sel) return;
+  const cur = sel.value;
+  const sortedCats = [...state.categories].sort((a,b) => String(a).localeCompare(String(b), 'he'));
+  sel.innerHTML = sortedCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if(cur && sortedCats.includes(cur)) sel.value = cur;
+}
+
+function addOrUpdateOpeningAsset() {
+  const kind = document.getElementById('openAssetKind')?.value || 'חיסכון';
+  const category = document.getElementById('openAssetCat')?.value || '';
+  const person = document.getElementById('openAssetPerson')?.value || 'משותף';
+  const rawAmt = document.getElementById('openAssetAmt')?.value;
+  const amount = Number(rawAmt);
+  if(!category || rawAmt === '' || !Number.isFinite(amount)) {
+    alert('יש לבחור קטגוריה ולהזין סכום תקין');
+    return;
+  }
+  state.openingAssets = state.openingAssets || [];
+  const existingIdx = state.openingAssets.findIndex(a => a.kind === kind && a.category === category && a.person === person);
+  if(existingIdx >= 0) {
+    state.openingAssets[existingIdx].amount = amount;
+  } else {
+    state.openingAssets.push({
+      id: crypto.randomUUID(),
+      kind,
+      category,
+      person,
+      amount
+    });
+  }
+  document.getElementById('openAssetAmt').value = '';
+  save();
+  const msg = document.getElementById('openingAssetMsg');
+  if(msg) { msg.textContent = 'יתרת הפתיחה לתחילת 2026 נשמרה!'; setTimeout(() => msg.textContent = '', 3000); }
+}
+
+function deleteOpeningAsset(id) {
+  if(confirm('למחוק יתרת פתיחה זו?')) {
+    state.openingAssets = (state.openingAssets || []).filter(a => a.id !== id);
+    save();
+  }
+}
+
+function renderOpeningAssetsTable() {
+  const tbody = document.getElementById('openingAssetsRows');
+  if(!tbody) return;
+  const list = (state.openingAssets || []).slice().sort((a,b) =>
+    String(a.kind).localeCompare(String(b.kind), 'he') ||
+    String(a.category).localeCompare(String(b.category), 'he') ||
+    String(a.person).localeCompare(String(b.person), 'he')
+  );
+  tbody.innerHTML = list.map(a => `
+    <tr>
+      <td><span class="pill">${esc(a.kind)}</span></td>
+      <td>${esc(a.category)}</td>
+      <td>${esc(a.person)}</td>
+      <td class="income">${money(a.amount)}</td>
+      <td><button type="button" style="background:#fff0f0;color:#b33" onclick="deleteOpeningAsset('${a.id}')">מחיקה</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" class="muted">לא הוזנו יתרות פתיחה לחסכונות או השקעות לתחילת 2026</td></tr>';
+}
+
+
+function isBankMonthLocked(ym) {
+  if(!ym || ym.length < 7) return false;
+  return (state.lockedBankMonths || []).includes(ym.slice(0, 7));
+}
+
+function getCreditCardLockKey(ym, owner = 'שלי') {
+  const m = (ym || '').slice(0, 7);
+  const p = (owner === 'יפית') ? 'יפית' : 'שלי';
+  return `${m}|||${p}`;
+}
+
+function isCreditCardMonthLocked(ym, owner = 'שלי') {
+  if(!ym || ym.length < 7) return false;
+  const key = getCreditCardLockKey(ym, owner);
+  return (state.lockedCreditCardMonths || []).includes(key);
+}
+
+function isTxMonthLocked(tx) {
+  if(!tx) return false;
+  const ym = (tx.date || '').slice(0, 7);
+  if(tx.account === 'אשראי') {
+    return isCreditCardMonthLocked(ym, tx.person || 'שלי');
+  }
+  return isBankMonthLocked(ym);
+}
+
+function toggleLockBankMonth(ym) {
+  if(!ym || ym.length < 7) return;
+  const key = ym.slice(0, 7);
+  state.lockedBankMonths = state.lockedBankMonths || [];
+  if(state.lockedBankMonths.includes(key)) {
+    state.lockedBankMonths = state.lockedBankMonths.filter(m => m !== key);
+  } else {
+    state.lockedBankMonths.push(key);
+  }
+  save();
+}
+
+function toggleLockCreditCardMonth(ym, owner = 'שלי') {
+  if(!ym || ym.length < 7) return;
+  const m = ym.slice(0, 7);
+  const key = getCreditCardLockKey(m, owner);
+  state.lockedCreditCardMonths = state.lockedCreditCardMonths || [];
+  state.lockedCreditMonths = (state.lockedCreditMonths || []).filter(x => x !== m);
+  if(state.lockedCreditCardMonths.includes(key)) {
+    state.lockedCreditCardMonths = state.lockedCreditCardMonths.filter(x => x !== key);
+  } else {
+    state.lockedCreditCardMonths.push(key);
+  }
+  save();
+}
+
+function toggleLockCurrentMonth(inputId) {
+  const ym = document.getElementById(inputId)?.value || getCurYM();
+  toggleLockBankMonth(ym);
+}
+
+function toggleLockBankFromTxTab() {
+  const ym = document.getElementById('txMonthPick')?.value || getCurYM();
+  toggleLockBankMonth(ym);
+}
+
+function getStandingOrdersHorizonYM() {
+  const curYM = getCurYM();
+  const [cy, cm] = curYM.split('-').map(Number);
+  const endDate = new Date(cy, (cm - 1) + 12, 1);
+  return `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function nextMonthYM(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(y, m, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function formatDateInYM(ym, dayNum) {
+  const [y, m] = ym.split('-').map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  const clampedDay = Math.min(Math.max(Number(dayNum) || 1, 1), lastDay);
+  return `${ym}-${String(clampedDay).padStart(2, '0')}`;
+}
+
+function syncStandingOrders() {
+  if(!Array.isArray(state.standingOrders) || !state.standingOrders.length) return;
+  const horizonYM = getStandingOrdersHorizonYM();
+  let changed = false;
+
+  for(const so of state.standingOrders) {
+    if(!so.active || !so.startMonth) continue;
+    const stopYM = so.stopMonth || '';
+    let ym = so.startMonth;
+    while(ym <= horizonYM) {
+      if(stopYM && ym >= stopYM) break;
+      if(!isCreditCardMonthLocked(ym, so.person || 'שלי') && !(so.skippedMonths || []).includes(ym)) {
+        const exists = state.transactions.some(t =>
+          t.standingOrderId === so.id && (t.date || '').slice(0, 7) === ym
+        );
+        if(!exists) {
+          state.transactions.push({
+            id: crypto.randomUUID(),
+            standingOrderId: so.id,
+            date: formatDateInYM(ym, so.day),
+            type: so.type || 'הוצאה',
+            category: so.category,
+            amount: Number(so.amount || 0),
+            description: so.description || '',
+            person: so.person || 'שלי',
+            account: 'אשראי',
+            notes: so.notes ? `${so.notes} | הוראת קבע` : 'הוראת קבע',
+            orderNum: Date.now(),
+            disabled: true
+          });
+          changed = true;
+        }
+      }
+      ym = nextMonthYM(ym);
+    }
+  }
+  if(changed) {
+    localStorage.setItem('familyBudgetV1', JSON.stringify(state));
+  }
+}
+
+function openStandingOrderDialog() {
+  const sel = document.getElementById('soCat');
+  if(sel) {
+    const sortedCats = [...state.categories].sort((a,b) => String(a).localeCompare(String(b), 'he'));
+    sel.innerHTML = sortedCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  }
+  document.getElementById('soStartMonth').value = getCurYM();
+  document.getElementById('soDay').value = 10;
+  document.getElementById('soType').value = 'הוצאה';
+  document.getElementById('soAmount').value = '';
+  document.getElementById('soDesc').value = '';
+  document.getElementById('soPerson').value = 'שלי';
+  document.getElementById('soNotes').value = '';
+  document.getElementById('soDialog').showModal();
+}
+
+document.getElementById('soForm').onsubmit = e => {
+  e.preventDefault();
+  const startMonth = document.getElementById('soStartMonth').value;
+  const soPerson = document.getElementById('soPerson').value || 'שלי';
+  if(!startMonth) return;
+  if(isCreditCardMonthLocked(startMonth, soPerson)) {
+    alert(`חודש האשראי ${formatYMHebrew(startMonth)} אצל ${soPerson} נעול. שחרר נעילה או בחר חודש התחלה אחר.`);
+    return;
+  }
+  const so = {
+    id: crypto.randomUUID(),
+    startMonth,
+    stopMonth: '',
+    day: Number(document.getElementById('soDay').value) || 10,
+    type: document.getElementById('soType').value || 'הוצאה',
+    category: document.getElementById('soCat').value,
+    amount: Number(document.getElementById('soAmount').value) || 0,
+    description: document.getElementById('soDesc').value.trim(),
+    person: document.getElementById('soPerson').value || 'שלי',
+    notes: document.getElementById('soNotes').value.trim(),
+    active: true
+  };
+  state.standingOrders.push(so);
+  openCreditMonths.add(`${startMonth}|||${so.person}`);
+  document.getElementById('soDialog').close();
+  syncStandingOrders();
+  save();
+};
+
+function stopStandingOrderFrom(soId, fromYM) {
+  if(!soId || !fromYM) return;
+  const so = (state.standingOrders || []).find(s => s.id === soId);
+  if(!so) return;
+  const owner = so.person || 'שלי';
+  if(isCreditCardMonthLocked(fromYM, owner)) {
+    alert(`חודש האשראי ${formatYMHebrew(fromYM)} אצל ${owner} נעול ולא ניתן להפסיק בו הוראת קבע.`);
+    return;
+  }
+  if(!confirm(`להפסיק את הוראת הקבע "${so.description || so.category}" החל מ-${formatYMHebrew(fromYM)} והלאה?`)) return;
+
+  so.stopMonth = fromYM;
+  // הסר חיובים מנוטרלים או עתידיים מהחודש שנבחר והלאה (רק בחודשים שאינם נעולים אצל אותו בעל כרטיס)
+  state.transactions = state.transactions.filter(t => {
+    if(t.standingOrderId !== soId) return true;
+    const txYM = (t.date || '').slice(0, 7);
+    if(txYM >= fromYM && !isCreditCardMonthLocked(txYM, t.person || owner)) return false;
+    return true;
+  });
+  save();
+}
+
+// Drag & Drop
+function dragStart(e, id) { draggedId = id; e.dataTransfer.effectAllowed = "move"; }
+function dragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; e.currentTarget.classList.add('drag-over'); }
+function dragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function drop(e, targetId) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+    if(draggedId === targetId || !draggedId) return;
+    let t1 = state.transactions.find(t=>t.id === draggedId);
+    let t2 = state.transactions.find(t=>t.id === targetId);
+    if(t1 && t2) {
+        if(isTxMonthLocked(t1) || isTxMonthLocked(t2)) {
+            alert("החודש נעול. שחרר נעילה כדי לשנות סדר תנועות.");
+            return;
+        }
+        if(t1.date !== t2.date) {
+            alert("ניתן לשנות סדר (לגרור ולהפיל) רק בין תנועות מאותו התאריך.");
+            return;
+        }
+        let temp = t1.orderNum || 0;
+        t1.orderNum = t2.orderNum || 0;
+        t2.orderNum = temp;
+        save();
+    }
+}
+
+// Navigation
+function setPage(p){
+  currentPage = p;
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==p));
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+  const hBtn = document.getElementById('headerAddBtn');
+  if(hBtn) {
+    hBtn.classList.toggle('hidden', p === 'dashboard');
+    hBtn.textContent = p === 'credit' ? '＋ עסקת אשראי' : '＋ הוספת תנועת בנק';
+  }
+  renderAll();
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+
+function openAddCurrentPage() {
+  if(currentPage === 'credit') openAdd('אשראי');
+  else if(currentPage === 'savings') openAdd('בנק', 'חיסכון');
+  else if(currentPage === 'investments') openAdd('בנק', 'השקעה');
+  else openAdd('בנק');
+}
+
+// Category Management
+function renderCategoryOptions(selected=''){
+  const el = document.getElementById('fCat');
+  if(!el) return;
+  if(selected && !state.categories.includes(selected)){
+    state.categories.push(selected);
+  }
+  state.categories.sort((a,b) => String(a).localeCompare(String(b), 'he'));
+  el.innerHTML = state.categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if(selected) el.value = selected;
+}
+function addCategory(){
+  const raw = prompt('מה שם הקטגוריה החדשה?');
+  if(!raw) return;
+  const name = raw.trim();
+  if(!name) return;
+  if(state.categories.some(c=>c.toLocaleLowerCase('he')===name.toLocaleLowerCase('he'))){
+    alert('הקטגוריה כבר קיימת');
+    renderCategoryOptions(name);
+    return;
+  }
+  state.categories.push(name);
+  renderCategoryOptions(name);
+  save();
+}
+function deleteCategory() {
+  const el = document.getElementById('fCat');
+  if(!el || !el.value) return;
+  const val = el.value;
+  if(confirm(`האם למחוק את הקטגוריה "${val}" מהרשימה?\n(תנועות עבר שהשתמשו בה לא יימחקו וישארו תקינות)`)) {
+    state.categories = state.categories.filter(c => c !== val);
+    renderCategoryOptions();
+    save();
+  }
+}
+
+function openAdd(forcedAccount = 'בנק', defaultType = 'הוצאה', defaultDirection = ''){
+  if(forcedAccount === 'בנק') {
+    const pickedYM = document.getElementById('txMonthPick')?.value || '';
+    if(pickedYM && isBankMonthLocked(pickedYM)) {
+      alert(`תנועות הבנק לחודש ${formatYMHebrew(pickedYM)} נעולות. לא ניתן להכניס תנועה לחודש נעול.`);
+      return;
+    }
+  }
+  editingBackup = null;
+  document.getElementById('txForm').reset();
+  document.getElementById('fDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('fType').value = defaultType;
+  document.getElementById('fAccount').value = forcedAccount;
+  document.getElementById('fInstallments').value = 1;
+  document.getElementById('fStartInstallment').value = 1;
+  
+  const isCredit = forcedAccount === 'אשראי';
+  document.getElementById('txDialogTitle').textContent = isCredit ? 'הוספת עסקת אשראי' : 'הוספת תנועת בנק';
+  document.getElementById('fDateLabel').textContent = isCredit ? 'תאריך קנייה / חיוב ראשוני' : 'תאריך פעולה בבנק';
+  document.getElementById('fAmountLabel').textContent = isCredit ? 'סכום העסקה הכולל ₪' : 'סכום ₪';
+  
+  renderCategoryOptions();
+  toggleCreditOptions();
+  toggleDirectionOptions(defaultDirection);
+  document.getElementById('txDialog').showModal();
+}
+
+function cancelEdit(){
+  editingBackup = null;
+  document.getElementById('txDialog').close();
+}
+
+document.getElementById('txForm').onsubmit = e => {
+  e.preventDefault();
+  const fDate = document.getElementById('fDate').value;
+  const fAccount = document.getElementById('fAccount').value || 'בנק';
+  const installments = (!editingBackup && fAccount === 'אשראי') ? (Number(document.getElementById('fInstallments').value) || 1) : 1;
+  const fPerson = document.getElementById('fPerson').value;
+  const fType = document.getElementById('fType').value;
+  const fDirection = (fType === 'חיסכון' || fType === 'השקעה' || fType === 'העברה')
+    ? (document.getElementById('fDirection')?.value || (fType === 'העברה' ? 'out' : 'deposit'))
+    : '';
+  const fCat = document.getElementById('fCat').value;
+  const fTotalAmount = Number(document.getElementById('fAmount').value);
+  const fDesc = document.getElementById('fDesc').value;
+  const fNotes = document.getElementById('fNotes').value;
+
+  // אם מדובר בעריכת רשומה קיימת
+  if(editingBackup) {
+    const targetYM = (fDate || '').slice(0, 7);
+    const isTargetLocked = fAccount === 'אשראי' ? isCreditCardMonthLocked(targetYM, fPerson) : isBankMonthLocked(targetYM);
+    if(isTargetLocked) {
+      alert(`חודש ${formatYMHebrew(targetYM)} (${fAccount === 'אשראי' ? 'אשראי' : 'בנק'}) נעול. לא ניתן לשמור שינויים בחודש נעול.`);
+      return;
+    }
+    const idx = state.transactions.findIndex(t => t.id === editingBackup.id);
+    const updatedTx = {
+      ...editingBackup,
+      date: fDate,
+      type: fType,
+      direction: fDirection,
+      category: fCat,
+      amount: fTotalAmount,
+      description: fDesc,
+      person: fPerson,
+      account: fAccount,
+      notes: fNotes
+    };
+    if(idx >= 0) state.transactions[idx] = updatedTx;
+    else state.transactions.push(updatedTx);
+    if(fAccount === 'אשראי') openCreditMonths.add(`${targetYM}|||${fPerson}`);
+    editingBackup = null;
+    document.getElementById('txDialog').close();
+    e.target.reset();
+    toggleCreditOptions();
+    save();
+    return;
+  }
+
+  // בדיקת נעילת חודש בהוספת תנועה חדשה (בנק ואשראי מופרדים לחלוטין)
+  if(fAccount === 'אשראי') {
+    for(let i = 0; i < installments; i++) {
+      const bDate = getBillingDate(fDate, fPerson, i);
+      const bYM = bDate.slice(0, 7);
+      if(isCreditCardMonthLocked(bYM, fPerson)) {
+        alert(`חיוב האשראי לחודש ${formatYMHebrew(bYM)} אצל ${fPerson} נעול. לא ניתן לשמור פעולת אשראי בחודש נעול.`);
+        return;
+      }
+    }
+  } else {
+    const txYM = (fDate || '').slice(0, 7);
+    if(isBankMonthLocked(txYM)) {
+      alert(`תנועות הבנק לחודש ${formatYMHebrew(txYM)} נעולות. לא ניתן להוסיף תנועת בנק בחודש נעול.`);
+      return;
+    }
+    const curYM = getCurYM();
+    if(txYM && txYM !== curYM) {
+      const ok = confirm(`שים לב: תאריך התנועה (${formatDateDMY(fDate)}) שייך לחודש ${formatYMHebrew(txYM)} ולא לחודש הנוכחי (${formatYMHebrew(curYM)}). האם להמשיך ולשמור?`);
+      if(!ok) return;
+    }
+  }
+
+  let startInst = fAccount === 'אשראי' ? (Number(document.getElementById('fStartInstallment').value) || 1) : 1;
+  if(startInst < 1) startInst = 1;
+  if(startInst > installments) startInst = installments;
+
+  let baseAmount = Math.floor((fTotalAmount / installments) * 100) / 100;
+  let firstAmount = Math.round((fTotalAmount - (baseAmount * (installments - 1))) * 100) / 100;
+  
+  let nowStamp = Date.now();
+  let countToCreate = installments - startInst + 1;
+
+  for(let idx = 0; idx < countToCreate; idx++){
+    let currentInstNum = startInst + idx;
+    let amt = (currentInstNum === 1) ? firstAmount : baseAmount;
+    let actualDate = fDate;
+    let notes = fNotes;
+    
+    if(fAccount === 'אשראי'){
+       actualDate = getBillingDate(fDate, fPerson, idx);
+       if(installments > 1){
+         notes = (fNotes ? fNotes + ' | ' : '') + `תשלום ${currentInstNum} מתוך ${installments} (סה״כ ${money(fTotalAmount)})`;
+       } else {
+         notes = (fNotes ? fNotes + ' | ' : '') + `קנייה ב-${fDate.split('-').reverse().join('/')}`;
+       }
+       openCreditMonths.add(`${actualDate.slice(0,7)}|||${fPerson}`);
+    }
+    
+    state.transactions.push({
+      id: crypto.randomUUID(),
+      date: actualDate,
+      type: fType,
+      direction: fDirection,
+      category: fCat,
+      amount: amt,
+      description: fDesc,
+      person: fPerson,
+      account: fAccount,
+      notes: notes,
+      orderNum: nowStamp - idx,
+      disabled: false
+    });
+  }
+  
+  document.getElementById('txDialog').close();
+  e.target.reset();
+  toggleCreditOptions();
+  save();
+};
+
+function toggleDisableTx(id) {
+  let t = state.transactions.find(x => x.id === id);
+  if(!t) return;
+  if(isTxMonthLocked(t)) {
+    alert('החודש נעול. שחרר את נעילת החודש כדי לשנות סטטוס תנועה.');
+    return;
+  }
+  t.disabled = !t.disabled;
+  save();
+}
+
+function deleteTx(id){
+  const x = state.transactions.find(t=>t.id===id);
+  if(!x) return;
+  if(isTxMonthLocked(x)) {
+    alert('החודש נעול. שחרר את נעילת החודש כדי למחוק תנועה.');
+    return;
+  }
+  if(confirm('למחוק את התנועה?')){
+    if(x.standingOrderId) {
+      const so = (state.standingOrders || []).find(s => s.id === x.standingOrderId);
+      if(so) {
+        so.skippedMonths = so.skippedMonths || [];
+        const ym = (x.date || '').slice(0, 7);
+        if(ym && !so.skippedMonths.includes(ym)) so.skippedMonths.push(ym);
+      }
+    }
+    state.transactions = state.transactions.filter(t => t.id !== id);
+    save();
+  }
+}
+
+function editTx(id){
+  const x = state.transactions.find(t=>t.id===id);
+  if(!x) return;
+  if(isTxMonthLocked(x)) {
+    alert('החודש נעול. שחרר את נעילת החודש כדי לערוך תנועה.');
+    return;
+  }
+  editingBackup = {...x};
+  const isCredit = x.account === 'אשראי';
+  
+  document.getElementById('txDialogTitle').textContent = isCredit ? (x.standingOrderId ? 'עריכת חיוב הוראת קבע (לחודש זה)' : 'עריכת חיוב אשראי') : 'עריכת תנועת בנק';
+  document.getElementById('fDateLabel').textContent = isCredit ? 'תאריך חיוב' : 'תאריך פעולה בבנק';
+  document.getElementById('fAmountLabel').textContent = 'סכום ₪';
+  
+  const effType = getEffectiveType(x);
+  const effDir = getEffectiveDirection(x);
+  document.getElementById('fDate').value = x.date || '';
+  document.getElementById('fType').value = effType || 'הוצאה';
+  renderCategoryOptions(x.category);
+  document.getElementById('fAmount').value = x.amount || 0;
+  document.getElementById('fDesc').value = x.description || '';
+  document.getElementById('fPerson').value = (x.person === 'יפית') ? 'יפית' : 'שלי';
+  document.getElementById('fAccount').value = isCredit ? 'אשראי' : 'בנק';
+  document.getElementById('fInstallments').value = 1;
+  document.getElementById('fStartInstallment').value = 1;
+  document.getElementById('fNotes').value = x.notes || '';
+  
+  toggleCreditOptions();
+  toggleDirectionOptions(effDir);
+  // בעת עריכת חיוב קיים לא מציגים פריסת תשלומים חדשה אלא עורכים את החיוב הספציפי
+  document.getElementById('installmentsWrap').style.display = 'none';
+  document.getElementById('startInstWrap').style.display = 'none';
+  
+  document.getElementById('txDialog').showModal();
+}
+
+function txTable(rows, withActions=false, hideAccount=false, isCreditSection=false) {
+  return rows.slice().sort((a,b) => (b.date||'').localeCompare(a.date||'') || (b.orderNum||0) - (a.orderNum||0)).map(x => {
+    let locked = isTxMonthLocked(x);
+    let style = x.disabled ? 'opacity:0.45;' : '';
+    let amtStyle = x.disabled ? 'text-decoration:line-through;' : '';
+    let btnText = x.disabled ? 'הפעל' : 'נטרל';
+    let btnStyle = x.disabled ? 'background:#dcfce7;color:#166534;margin-left:4px;' : 'background:#fff3cd;color:#856404;margin-left:4px;';
+    let stopBtn = (isCreditSection && x.standingOrderId)
+      ? `<button style="background:#fee2e2;color:#991b1b;margin-left:4px;" ${locked ? 'disabled title="חודש נעול"' : ''} onclick="stopStandingOrderFrom('${x.standingOrderId}', '${(x.date||'').slice(0,7)}')">הפסק</button>`
+      : '';
+    let acts = withActions
+      ? `<td><button style="${btnStyle}" ${locked ? 'disabled title="חודש נעול"' : ''} onclick="toggleDisableTx('${x.id}')">${btnText}</button><button class="secondary" ${locked ? 'disabled title="חודש נעול"' : ''} onclick="editTx('${x.id}')">עריכה</button>${stopBtn} <button style="background:#fff0f0;color:#b33" ${locked ? 'disabled title="חודש נעול"' : ''} onclick="deleteTx('${x.id}')">מחיקה</button></td>`
+      : '';
+    const effType = getEffectiveType(x);
+    const effDir = getEffectiveDirection(x);
+    const dirBadge = getDirectionBadgeText(x);
+    const isPositiveFlow = (
+      effType === 'הכנסה' ||
+      effType === 'משכורת' ||
+      ((effType === 'חיסכון' || effType === 'השקעה') && effDir === 'withdraw') ||
+      (effType === 'העברה' && effDir === 'in')
+    );
+    const isNegativeFlow = (
+      effType === 'הוצאה' ||
+      effType === 'חשבונות' ||
+      effType === 'כרטיס אשראי' ||
+      (effType === 'העברה' && effDir === 'out')
+    );
+    let typeCls = isPositiveFlow ? 'income' : (isNegativeFlow ? 'expense' : '');
+    let tdAcc = (!hideAccount && withActions) ? `<td>${esc(x.account === 'אשראי' ? 'אשראי' : 'בנק')}</td>` : '';
+    let soBadge = x.standingOrderId ? `<span class="standing-badge">הוראת קבע</span>` : '';
+    let descWithNotes = soBadge + esc(x.description||'') + (x.notes ? ` <span class="muted" style="font-size:11px">(${esc(x.notes)})</span>` : '');
+    let dragAttrs = (withActions && !locked) ? `draggable="true" ondragstart="dragStart(event, '${x.id}')" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event, '${x.id}')"` : '';
+    let displayMoney = (isCreditSection && isPositiveFlow) ? '-' + money(x.amount) : money(x.amount);
+    let pillLabel = dirBadge ? `${esc(effType)} (${dirBadge})` : esc(effType);
+    return `<tr style="${style}" ${dragAttrs}><td>${formatDateDMY(x.date)||''}</td><td><span class="pill">${pillLabel}</span></td><td>${esc(x.category)}</td><td>${descWithNotes}</td><td>${esc(x.person||'משותף')}</td>${tdAcc}<td class="${typeCls}" style="${amtStyle}">${displayMoney}</td>${acts}</tr>`;
+  }).join('') || '<tr><td colspan="8" class="muted">אין תנועות להצגה</td></tr>';
+}
+
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Renders
+function renderDashboard(){
+  let ym = document.getElementById('dashMonth').value || getCurYM();
+  let priorList = state.transactions.filter(x => (x.date || '').slice(0,7) < ym);
+  let curList = state.transactions.filter(x => (x.date || '').slice(0,7) === ym);
+
+  let priorMe = getAccountTotals(priorList, 'שלי');
+  let curMe = getAccountTotals(curList, 'שלי');
+  let opnMe = (ym >= '2026-01' ? state.initialBalanceMe : 0) + priorMe.net;
+  
+  if(document.getElementById('mOpeningMe')) document.getElementById('mOpeningMe').textContent = money(opnMe);
+  if(document.getElementById('mExpenseMe')) document.getElementById('mExpenseMe').textContent = money(curMe.exp);
+  if(document.getElementById('mInvestMe')) document.getElementById('mInvestMe').textContent = money(curMe.invest);
+  if(document.getElementById('mCreditMe')) document.getElementById('mCreditMe').textContent = money(curMe.credit);
+  if(document.getElementById('mBalanceMe')) document.getElementById('mBalanceMe').textContent = money(opnMe + curMe.net);
+
+  let priorYafit = getAccountTotals(priorList, 'יפית');
+  let curYafit = getAccountTotals(curList, 'יפית');
+  let opnYafit = (ym >= '2026-01' ? state.initialBalanceYafit : 0) + priorYafit.net;
+  
+  if(document.getElementById('mOpeningYafit')) document.getElementById('mOpeningYafit').textContent = money(opnYafit);
+  if(document.getElementById('mExpenseYafit')) document.getElementById('mExpenseYafit').textContent = money(curYafit.exp);
+  if(document.getElementById('mInvestYafit')) document.getElementById('mInvestYafit').textContent = money(curYafit.invest);
+  if(document.getElementById('mCreditYafit')) document.getElementById('mCreditYafit').textContent = money(curYafit.credit);
+  if(document.getElementById('mBalanceYafit')) document.getElementById('mBalanceYafit').textContent = money(opnYafit + curYafit.net);
+
+  // סה"כ חסכונות והשקעות מצטברים מכל הלשוניות + יתרות פתיחה 2026
+  let allSavs = state.transactions.filter(t => (t.type === 'חיסכון' || t.type === 'משיכה מחיסכון') && isBankTx(t));
+  let openSavSum = getOpeningAssetsByKind('חיסכון', ym).reduce((s, a) => s + Number(a.amount || 0), 0);
+  let totalSavNet = openSavSum + sums(allSavs, 'חיסכון') - sums(allSavs, 'משיכה מחיסכון');
+  if(document.getElementById('mTotalSavingsAll')) document.getElementById('mTotalSavingsAll').textContent = money(totalSavNet);
+
+  let allInvs = state.transactions.filter(t => (t.type === 'השקעה' || t.type === 'משיכה מהשקעה') && isBankTx(t));
+  let openInvSum = getOpeningAssetsByKind('השקעה', ym).reduce((s, a) => s + Number(a.amount || 0), 0);
+  let totalInvNet = openInvSum + sums(allInvs, 'השקעה') - sums(allInvs, 'משיכה מהשקעה');
+  if(document.getElementById('mTotalInvestAll')) document.getElementById('mTotalInvestAll').textContent = money(totalInvNet);
+
+  // תנועות בנק אחרונות בלבד לצפייה
+  let bankTxs = state.transactions.filter(isBankTx);
+  if(document.getElementById('recentRows')) document.getElementById('recentRows').innerHTML = txTable(bankTxs.slice(-8), false, true);
+}
+
+function getBankMonth100Summary(ym, personKey = 'הכול') {
+  const list = state.transactions.filter(x => {
+    if(!isBankTx(x) || x.disabled) return false;
+    if(ym && (x.date || '').slice(0, 7) !== ym) return false;
+    if(personKey === 'הכול') return true;
+    return x.person === personKey || x.person === 'משותף' || !x.person;
+  });
+
+  let inc = 0, out = 0, sav = 0;
+  for(const x of list) {
+    const amt = Number(x.amount || 0);
+    const effType = getEffectiveType(x);
+    const dir = getEffectiveDirection(x);
+    if(
+      effType === 'הכנסה' ||
+      effType === 'משכורת' ||
+      ((effType === 'חיסכון' || effType === 'השקעה') && dir === 'withdraw') ||
+      (effType === 'העברה' && dir === 'in')
+    ) {
+      inc += amt;
+    } else if(
+      effType === 'הוצאה' ||
+      (effType === 'העברה' && dir === 'out') ||
+      effType === 'חשבונות' ||
+      effType === 'כרטיס אשראי'
+    ) {
+      out += amt;
+    } else if((effType === 'חיסכון' || effType === 'השקעה') && dir === 'deposit') {
+      sav += amt;
+    }
+  }
+  return { inc, out, sav, net: inc - out - sav };
+}
+
+function renderTransactions(){
+  const curYM = getCurYM();
+  const mpEl = document.getElementById('txMonthPick');
+  if(mpEl && !mpEl.value) mpEl.value = curYM;
+  const selectedYM = mpEl?.value || curYM;
+  const monthMode = document.getElementById('filterMonthMode')?.value || 'month';
+
+  const sum100 = getBankMonth100Summary(selectedYM, txAccountFilter);
+  if(document.getElementById('txMonIn')) document.getElementById('txMonIn').textContent = money(sum100.inc);
+  if(document.getElementById('txMonOut')) document.getElementById('txMonOut').textContent = money(sum100.out);
+  if(document.getElementById('txMonSave')) document.getElementById('txMonSave').textContent = money(sum100.sav);
+  if(document.getElementById('txMonNet')) document.getElementById('txMonNet').textContent = money(sum100.net);
+
+  const searchTxVal = (document.getElementById('searchTx')?.value || '').trim();
+  const filterTypeVal = document.getElementById('filterType')?.value || '';
+
+  const rows = state.transactions.filter(x =>
+    isBankTx(x) &&
+    (monthMode === 'all' || (x.date || '').slice(0, 7) === selectedYM) &&
+    (txAccountFilter === 'הכול' || x.person === txAccountFilter || x.person === 'משותף' || !x.person) &&
+    (!searchTxVal || (`${x.description || ''} ${x.category || ''} ${x.notes || ''}`).includes(searchTxVal)) &&
+    (!filterTypeVal || getEffectiveType(x) === filterTypeVal)
+  );
+
+  if(document.getElementById('txRows')) document.getElementById('txRows').innerHTML = txTable(rows, true);
+  const addBankBtn = document.getElementById('addBankTxBtn');
+  if(addBankBtn) {
+    const isSelLocked = isBankMonthLocked(selectedYM);
+    addBankBtn.disabled = isSelLocked;
+    addBankBtn.style.opacity = isSelLocked ? '0.5' : '1';
+    addBankBtn.title = isSelLocked ? `חודש ${formatYMHebrew(selectedYM)} נעול — לא ניתן להוסיף תנועה` : 'הוספת תנועת בנק חדשה';
+  }
+
+  const bankLockBtn = document.getElementById('bankTxLockBtn');
+  if(bankLockBtn) {
+    const locked = isBankMonthLocked(selectedYM);
+    bankLockBtn.classList.toggle('locked', locked);
+    bankLockBtn.textContent = locked ? `🔒 בנק ${formatYMHebrew(selectedYM)} נעול (שחרר)` : `🔓 נעל בנק ${formatYMHebrew(selectedYM)}`;
+  }
+}
+
+function getCategoryMonthTotal(ym, cat) {
+  let total = 0;
+  for(const x of state.transactions) {
+    if(x.disabled) continue;
+    if((x.date || '').slice(0, 7) !== ym) continue;
+    if((x.category || '') !== cat) continue;
+    const amt = Number(x.amount || 0);
+    const effType = getEffectiveType(x);
+    const effDir = getEffectiveDirection(x);
+    if(x.account === 'אשראי') {
+      if(effType === 'הכנסה' || effType === 'משכורת' || ((effType === 'חיסכון' || effType === 'השקעה') && effDir === 'withdraw') || (effType === 'העברה' && effDir === 'in')) total -= amt;
+      else total += amt;
+    } else {
+      if(effType === 'הוצאה' || effType === 'חשבונות' || effType === 'כרטיס אשראי' || (effType === 'העברה' && effDir === 'out')) total += amt;
+      else if(effType === 'הכנסה' || effType === 'משכורת' || ((effType === 'חיסכון' || effType === 'השקעה') && effDir === 'withdraw') || (effType === 'העברה' && effDir === 'in')) total -= amt;
+    }
+  }
+  return total;
+}
+
+function renderFixedParamSelect() {
+  const sel = document.getElementById('fixedParamCatSelect');
+  if(!sel) return;
+  const cur = sel.value;
+  const sortedCats = [...state.categories].sort((a,b) => String(a).localeCompare(String(b), 'he'));
+  sel.innerHTML = sortedCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if(cur && sortedCats.includes(cur)) sel.value = cur;
+}
+
+function addFixedParam() {
+  const cat = document.getElementById('fixedParamCatSelect')?.value || '';
+  if(!cat) return;
+  state.fixedAvgCategories = state.fixedAvgCategories || [];
+  if(!state.fixedAvgCategories.includes(cat)) {
+    state.fixedAvgCategories.push(cat);
+    save();
+  }
+}
+
+function removeFixedParam(cat) {
+  state.fixedAvgCategories = (state.fixedAvgCategories || []).filter(c => c !== cat);
+  save();
+}
+
+function renderFixed() {
+  renderFixedParamSelect();
+  const yearSel = document.getElementById('fixedAvgYear');
+  const headEl = document.getElementById('fixedAvgHead');
+  const bodyEl = document.getElementById('fixedAvgBody');
+  const chipsEl = document.getElementById('fixedActiveParamsBar');
+  if(!headEl || !bodyEl) return;
+
+  const y = yearSel?.value || String(new Date().getFullYear());
+  const cats = (state.fixedAvgCategories || []).filter(Boolean);
+
+  if(chipsEl) {
+    chipsEl.innerHTML = cats.map(c =>
+      `<span class="pill" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:12px">
+        <span>${esc(c)}</span>
+        <button type="button" onclick="removeFixedParam('${esc(c)}')" style="background:transparent;color:#b33;padding:0 2px;font-size:12px;line-height:1" title="הסר עמודה">✕</button>
+      </span>`
+    ).join('');
+  }
+
+  if(!cats.length) {
+    headEl.innerHTML = '<tr><th>חודש</th><th>סה״כ חודשי</th></tr>';
+    bodyEl.innerHTML = '<tr><td colspan="2" class="muted">בחר קטגוריה למעלה ולחץ על "＋ הוסף קטגוריה למעקב" כדי להוסיף עמודה.</td></tr>';
+    return;
+  }
+
+  headEl.innerHTML = `<tr><th>חודש</th>${cats.map(c => `<th>${esc(c)}</th>`).join('')}<th>סה״כ חודשי</th></tr>`;
+
+  const colSums = {};
+  cats.forEach(c => colSums[c] = 0);
+  let grandTotal = 0;
+
+  const monthRowsHtml = months.map((mName, idx) => {
+    const ym = `${y}-${String(idx + 1).padStart(2, '0')}`;
+    let rowSum = 0;
+    const cellsHtml = cats.map(c => {
+      const val = getCategoryMonthTotal(ym, c);
+      colSums[c] += val;
+      rowSum += val;
+      const cls = val < 0 ? 'income' : (val > 0 ? 'expense' : 'muted');
+      return `<td class="${cls}">${val ? money(val) : '—'}</td>`;
+    }).join('');
+    grandTotal += rowSum;
+    return `<tr><td><strong>${mName}</strong></td>${cellsHtml}<td><strong>${money(rowSum)}</strong></td></tr>`;
+  }).join('');
+
+  // שנתי
+  const annualRowHtml = `<tr class="summary-row-annual">
+    <td>שנתי</td>
+    ${cats.map(c => `<td>${money(colSums[c])}</td>`).join('')}
+    <td>${money(grandTotal)}</td>
+  </tr>`;
+
+  // ממוצע לפי מספר החודשים שבהם קיימת פעילות בעמודה זו באותה שנה
+  let avgTotalSum = 0;
+  const avgCellsHtml = cats.map(c => {
+    let activeMonthsCount = 0;
+    for(let idx = 0; idx < 12; idx++) {
+      const ym = `${y}-${String(idx + 1).padStart(2, '0')}`;
+      if(Math.abs(getCategoryMonthTotal(ym, c)) > 0.0001) activeMonthsCount++;
+    }
+    const avgVal = activeMonthsCount > 0 ? colSums[c] / activeMonthsCount : 0;
+    avgTotalSum += avgVal;
+    return `<td>${money(avgVal)}</td>`;
+  }).join('');
+
+  const avgRowHtml = `<tr class="summary-row-avg">
+    <td>ממוצע</td>
+    ${avgCellsHtml}
+    <td>${money(avgTotalSum)}</td>
+  </tr>`;
+
+  bodyEl.innerHTML = monthRowsHtml + annualRowHtml + avgRowHtml;
+}
+
+const BUDGET_TYPE_OPTIONS = ['משכנתא', 'חשבונות', 'חיסכון', 'השקעה', 'העברה', 'הוצאה', 'הכנסה', 'משכורת', 'כרטיס אשראי'];
+
+function getBudgetMetricChoices() {
+  const sortedCats = [...state.categories].sort((a,b) => String(a).localeCompare(String(b), 'he'));
+  return [
+    ...BUDGET_TYPE_OPTIONS.map(t => ({ kind: 'type', value: t, label: `סוג: ${t}` })),
+    ...sortedCats.map(c => ({ kind: 'category', value: c, label: `קטגוריה: ${c}` }))
+  ];
+}
+
+function openBudgetDialog() {
+  const sel = document.getElementById('bMetricPick');
+  if(sel) {
+    sel.innerHTML = getBudgetMetricChoices()
+      .map(ch => `<option value="${ch.kind}|||${esc(ch.value)}">${esc(ch.label)}</option>`)
+      .join('');
+  }
+  document.getElementById('bGroup').value = 'expense';
+  document.getElementById('bAmount').value = '';
+  document.getElementById('budgetDialog').showModal();
+}
+
+document.getElementById('budgetForm').onsubmit = e => {
+  e.preventDefault();
+  const group = document.getElementById('bGroup')?.value || 'expense';
+  const rawPick = document.getElementById('bMetricPick')?.value || 'type|||חשבונות';
+  const [matchKind, matchValue] = rawPick.split('|||');
+  const initAmt = Number(document.getElementById('bAmount')?.value);
+  state.budgetMatrixItems = state.budgetMatrixItems || [];
+  const exists = state.budgetMatrixItems.some(it =>
+    it.group === group && it.matchKind === matchKind && it.matchValue === matchValue
+  );
+  let newId = null;
+  if(!exists) {
+    newId = crypto.randomUUID();
+    state.budgetMatrixItems.push({
+      id: newId,
+      group,
+      matchKind,
+      matchValue,
+      label: matchValue
+    });
+  }
+  if(Number.isFinite(initAmt) && initAmt !== 0) {
+    const owner = document.getElementById('budgetOwnerSelect')?.value || 'משותף';
+    const curYM = getCurYM();
+    const itemObj = state.budgetMatrixItems.find(it =>
+      it.id === newId || (it.group === group && it.matchKind === matchKind && it.matchValue === matchValue)
+    );
+    if(itemObj) {
+      state.budgetPlanTargets = state.budgetPlanTargets || {};
+state.budgetManualAdjustments = state.budgetManualAdjustments || {};
+      state.budgetPlanTargets[`${owner}|||${itemObj.id}|||${curYM}`] = initAmt;
+    }
+  }
+  document.getElementById('budgetDialog').close();
+  save();
+};
+
+function deleteBudgetMatrixItem(id) {
+  if(!confirm('למחוק מדד זה מטבלת היעדים?')) return;
+  state.budgetMatrixItems = (state.budgetMatrixItems || []).filter(it => it.id !== id);
+  save();
+}
+
+function getBankMetricActualForYM(ym, item, owner = 'משותף') {
+  const bankList = state.transactions.filter(x => {
+    if(x.disabled || x.account === 'אשראי') return false;
+    if((x.date || '').slice(0, 7) !== ym) return false;
+    if(owner === 'משותף') return true;
+    return x.person === owner || x.person === 'משותף' || !x.person;
+  });
+
+  return bankList.reduce((sum, x) => {
+    let factor = 1;
+    if(owner === 'שלי' || owner === 'יפית') {
+      if(x.person === owner) factor = 1;
+      else if(x.person === 'משותף' || !x.person) factor = 0.5;
+      else factor = 0;
+    }
+    const amt = Number(x.amount || 0) * factor;
+    const effType = getEffectiveType(x);
+    const effDir = getEffectiveDirection(x);
+    if(item.matchKind === 'category') {
+      if((x.category || '') !== item.matchValue) return sum;
+      if(item.group === 'income') {
+        if(effType === 'הכנסה' || effType === 'משכורת' || (effType === 'העברה' && effDir === 'in')) return sum + amt;
+        return sum;
+      }
+      if(item.group === 'saving') {
+        if(effType === 'חיסכון' || effType === 'השקעה') return sum + (effDir === 'withdraw' ? -amt : amt);
+        return sum;
+      }
+      if(item.group === 'misc') {
+        if(effType === 'הכנסה' || effType === 'משכורת' || (effType === 'העברה' && effDir === 'in') || ((effType === 'חיסכון' || effType === 'השקעה') && effDir === 'withdraw')) return sum + amt;
+        if(effType === 'הוצאה' || effType === 'חשבונות' || effType === 'כרטיס אשראי' || (effType === 'העברה' && effDir === 'out') || ((effType === 'חיסכון' || effType === 'השקעה') && effDir === 'deposit')) return sum - amt;
+        return sum;
+      }
+      if(effType === 'הוצאה' || effType === 'חשבונות' || effType === 'כרטיס אשראי' || (effType === 'העברה' && effDir === 'out')) return sum + amt;
+      return sum;
+    }
+
+    const mv = item.matchValue;
+    if(mv === 'משכנתא') return sum + (((x.category || '') === 'משכנתא' && (effType === 'הוצאה' || effType === 'חשבונות')) ? amt : 0);
+    if(mv === 'חשבונות') return sum + ((effType === 'חשבונות') ? amt : 0);
+    if(mv === 'כרטיס אשראי') return sum + ((effType === 'כרטיס אשראי') ? amt : 0);
+    if(mv === 'חיסכון') {
+      if(effType === 'חיסכון') return sum + (effDir === 'withdraw' ? -amt : amt);
+      return sum;
+    }
+    if(mv === 'השקעה') {
+      if(effType === 'השקעה') return sum + (effDir === 'withdraw' ? -amt : amt);
+      return sum;
+    }
+    if(mv === 'הכנסה') return sum + ((effType === 'הכנסה') ? amt : 0);
+    if(mv === 'משכורת') return sum + ((effType === 'משכורת') ? amt : 0);
+    if(mv === 'העברה') {
+      if(effType === 'העברה') return sum + (effDir === 'in' ? amt : -amt);
+      return sum;
+    }
+    return sum + ((effType === 'הוצאה') ? amt : 0);
+  }, 0);
+}
+
+function getBankMonthCashflowSummary(ym, owner = 'משותף') {
+  const bankList = state.transactions.filter(x => {
+    if(x.disabled || x.account === 'אשראי') return false;
+    if((x.date || '').slice(0, 7) !== ym) return false;
+    if(owner === 'משותף') return true;
+    return x.person === owner || x.person === 'משותף' || !x.person;
+  });
+
+  let inc = 0, out = 0, sav = 0;
+  for(const x of bankList) {
+    let factor = 1;
+    if(owner === 'שלי' || owner === 'יפית') {
+      if(x.person === owner) factor = 1;
+      else if(x.person === 'משותף' || !x.person) factor = 0.5;
+      else factor = 0;
+    }
+    const amt = Number(x.amount || 0) * factor;
+    const effType = getEffectiveType(x);
+    const effDir = getEffectiveDirection(x);
+    if(effType === 'הכנסה' || effType === 'משכורת' || ((effType === 'חיסכון' || effType === 'השקעה') && effDir === 'withdraw') || (effType === 'העברה' && effDir === 'in')) inc += amt;
+    else if(effType === 'הוצאה' || (effType === 'העברה' && effDir === 'out') || effType === 'חשבונות' || effType === 'כרטיס אשראי') out += amt;
+    else if((effType === 'חיסכון' || effType === 'השקעה') && effDir === 'deposit') sav += amt;
+  }
+  return { inc, out, sav, net: inc - out - sav };
+}
+
+function getBankOpeningForYM(ym, owner = 'משותף') {
+  const priorList = state.transactions.filter(x => {
+    if(x.disabled || x.account === 'אשראי') return false;
+    if((x.date || '').slice(0, 7) >= ym) return false;
+    if(owner === 'משותף') return true;
+    return x.person === owner || x.person === 'משותף' || !x.person;
+  });
+  let baseInit = 0;
+  if(ym >= '2026-01') {
+    if(owner === 'שלי') baseInit = Number(state.initialBalanceMe || 0);
+    else if(owner === 'יפית') baseInit = Number(state.initialBalanceYafit || 0);
+    else baseInit = Number(state.initialBalanceMe || 0) + Number(state.initialBalanceYafit || 0);
+  }
+  let priorNet = 0;
+  for(const x of priorList) {
+    let factor = 1;
+    if(owner === 'שלי' || owner === 'יפית') {
+      if(x.person === owner) factor = 1;
+      else if(x.person === 'משותף' || !x.person) factor = 0.5;
+      else factor = 0;
+    }
+    const amt = Number(x.amount || 0) * factor;
+    const effType = getEffectiveType(x);
+    const effDir = getEffectiveDirection(x);
+    if(effType === 'הכנסה' || effType === 'משכורת' || ((effType === 'חיסכון' || effType === 'השקעה') && effDir === 'withdraw') || (effType === 'העברה' && effDir === 'in')) priorNet += amt;
+    else if(effType === 'הוצאה' || (effType === 'העברה' && effDir === 'out') || effType === 'חשבונות' || effType === 'כרטיס אשראי' || ((effType === 'חיסכון' || effType === 'השקעה') && effDir === 'deposit')) priorNet -= amt;
+  }
+  return baseInit + priorNet;
+}
+
+function setBudgetTargetValue(itemId, ym, owner, rawVal) {
+  state.budgetPlanTargets = state.budgetPlanTargets || {};
+  const key = `${owner}|||${itemId}|||${ym}`;
+  const num = Number(rawVal);
+  if(rawVal === '' || !Number.isFinite(num)) {
+    delete state.budgetPlanTargets[key];
+  } else {
+    state.budgetPlanTargets[key] = num;
+  }
+  localStorage.setItem('familyBudgetV1', JSON.stringify(state));
+  renderBudget();
+}
+
+function getBudgetTargetValue(itemId, ym, owner) {
+  const key = `${owner}|||${itemId}|||${ym}`;
+  const v = Number((state.budgetPlanTargets || {})[key]);
+  return Number.isFinite(v) ? v : 0;
+}
+
+function setBudgetManualAdj(ym, owner, rawVal) {
+  state.budgetManualAdjustments = state.budgetManualAdjustments || {};
+  const key = `${owner}|||${ym}`;
+  const num = Number(rawVal);
+  if(rawVal === '' || !Number.isFinite(num)) {
+    delete state.budgetManualAdjustments[key];
+  } else {
+    state.budgetManualAdjustments[key] = num;
+  }
+  localStorage.setItem('familyBudgetV1', JSON.stringify(state));
+  renderBudget();
+}
+
+function getBudgetManualAdj(ym, owner) {
+  const key = `${owner}|||${ym}`;
+  const v = Number((state.budgetManualAdjustments || {})[key]);
+  return Number.isFinite(v) ? v : 0;
+}
+
+function renderBudget() {
+  const yearSel = document.getElementById('budgetYearSelect');
+  const headEl = document.getElementById('budgetMatrixHead');
+  const bodyEl = document.getElementById('budgetMatrixBody');
+  if(!headEl || !bodyEl) return;
+
+  const curYear = String(new Date().getFullYear());
+  if(yearSel && !yearSel.value) yearSel.value = curYear;
+  const y = yearSel?.value || curYear;
+  const owner = document.getElementById('budgetOwnerSelect')?.value || 'משותף';
+  const curYM = getCurYM();
+
+  const items = state.budgetMatrixItems || [];
+  const incItems = items.filter(it => it.group === 'income');
+  const expItems = items.filter(it => it.group === 'expense');
+  const savItems = items.filter(it => it.group === 'saving');
+  const miscItems = items.filter(it => it.group === 'misc');
+
+  // בחודש הנוכחי בלבד מופיעות שתי עמודות משנה: "יעד" ו"נוכחי"
+  const cols = [];
+  for(let mIdx = 0; mIdx < 12; mIdx++) {
+    const ym = `${y}-${String(mIdx + 1).padStart(2, '0')}`;
+    const mLabel = `${months[mIdx]} ${y}`;
+    if(ym === curYM) {
+      cols.push({ ym, mode: 'cur_target', title: `${mLabel} — יעד`, isCurStart: true });
+      cols.push({ ym, mode: 'cur_actual', title: `${mLabel} — נוכחי`, isCurStart: false });
+    } else if(ym < curYM) {
+      cols.push({ ym, mode: 'past_bank', title: mLabel, isCurStart: false });
+    } else {
+      cols.push({ ym, mode: 'future_target', title: `${mLabel} (יעד)`, isCurStart: false });
+    }
+  }
+
+  headEl.innerHTML = `<tr>
+    <th>סעיף / מדד</th>
+    ${cols.map(c => `<th class="${c.isCurStart ? 'budget-cur-col' : ''}">${esc(c.title)}</th>`).join('')}
+  </tr>`;
+
+  // חישוב סכומי השורות, סה"כ לקבוצה (אך ורק לפי המדדים שהוכנסו לטבלה), שונות, איזון ידני ויתרות פתיחה/סגירה
+  const colOpening = [];
+  const colClosing = [];
+  const colSubInc = [];
+  const colSubExp = [];
+  const colSubSav = [];
+  const colSubMisc = [];
+  const colAdj = [];
+  let runningPrevClose = null;
+
+  for(let i = 0; i < cols.length; i++) {
+    const c = cols[i];
+    const bankOpen = getBankOpeningForYM(c.ym, owner);
+    const isActualCol = (c.mode === 'past_bank' || c.mode === 'cur_actual');
+
+    // סה"כ לכל קבוצה מחושב אך ורק לפי המדדים שהוספו לאותה קבוצה בטבלה
+    const subInc = incItems.reduce((s, it) => s + (isActualCol ? getBankMetricActualForYM(c.ym, it, owner) : getBudgetTargetValue(it.id, c.ym, owner)), 0);
+    const subExp = expItems.reduce((s, it) => s + (isActualCol ? getBankMetricActualForYM(c.ym, it, owner) : getBudgetTargetValue(it.id, c.ym, owner)), 0);
+    const subSav = savItems.reduce((s, it) => s + (isActualCol ? getBankMetricActualForYM(c.ym, it, owner) : getBudgetTargetValue(it.id, c.ym, owner)), 0);
+    const subMisc = miscItems.reduce((s, it) => s + (isActualCol ? getBankMetricActualForYM(c.ym, it, owner) : getBudgetTargetValue(it.id, c.ym, owner)), 0);
+
+    // איזון ידני קיים רק בעמודת הנוכחי של החודש הנוכחי
+    const adj = (c.mode === 'cur_actual') ? getBudgetManualAdj(c.ym, owner) : 0;
+
+    let openVal = 0;
+    if(c.mode === 'cur_actual' && i > 0 && cols[i - 1].mode === 'cur_target') {
+      openVal = colOpening[i - 1];
+    } else {
+      openVal = (runningPrevClose !== null) ? runningPrevClose : bankOpen;
+    }
+
+    // יתרת סגירה לפי נוסחת הטבלה כולל סה"כ שונות (יכול להיות חיובי או שלילי) ואיזון ידני (בנוכחי)
+    const closeVal = openVal + subInc - subExp - subSav + subMisc + adj;
+
+    colOpening.push(openVal);
+    colSubInc.push(subInc);
+    colSubExp.push(subExp);
+    colSubSav.push(subSav);
+    colSubMisc.push(subMisc);
+    colAdj.push(adj);
+    colClosing.push(closeVal);
+
+    if(c.mode !== 'cur_target') {
+      runningPrevClose = closeVal;
+    }
+  }
+
+  const renderCell = (colIdx, kind, item = null) => {
+    const c = cols[colIdx];
+    const cls = c.isCurStart ? 'budget-cur-col' : '';
+    if(kind === 'opening') {
+      return `<td class="${cls}"><strong>${money(colOpening[colIdx])}</strong></td>`;
+    }
+    if(kind === 'closing') {
+      const val = colClosing[colIdx];
+      const vCls = val >= 0 ? 'income' : 'expense';
+      return `<td class="${cls}"><strong class="${vCls}">${money(val)}</strong></td>`;
+    }
+    if(kind === 'manual_adj') {
+      if(c.mode === 'cur_actual') {
+        const curAdj = getBudgetManualAdj(c.ym, owner);
+        return `<td class="${cls}"><input type="number" step="0.01" class="budget-mini-inp" value="${curAdj || ''}" placeholder="0" onchange="setBudgetManualAdj('${c.ym}', '${owner}', this.value)"></td>`;
+      }
+      return `<td class="${cls} muted">—</td>`;
+    }
+    if(kind === 'subtotal_inc') {
+      return `<td class="${cls}">${money(colSubInc[colIdx])}</td>`;
+    }
+    if(kind === 'subtotal_exp') {
+      return `<td class="${cls}">${money(colSubExp[colIdx])}</td>`;
+    }
+    if(kind === 'subtotal_sav') {
+      return `<td class="${cls}">${money(colSubSav[colIdx])}</td>`;
+    }
+    if(kind === 'subtotal_misc') {
+      return `<td class="${cls}">${money(colSubMisc[colIdx])}</td>`;
+    }
+    if(kind === 'item' && item) {
+      if(c.mode === 'past_bank' || c.mode === 'cur_actual') {
+        const act = getBankMetricActualForYM(c.ym, item, owner);
+        return `<td class="${cls}">${money(act)}</td>`;
+      }
+      const curVal = getBudgetTargetValue(item.id, c.ym, owner);
+      return `<td class="${cls}"><input type="number" step="0.01" class="budget-mini-inp" value="${curVal || ''}" placeholder="0" onchange="setBudgetTargetValue('${item.id}', '${c.ym}', '${owner}', this.value)"></td>`;
+    }
+    return `<td class="${cls}">—</td>`;
+  };
+
+  const totalCols = cols.length + 1;
+  let htmlRows = '';
+
+  htmlRows += `<tr class="summary-row-annual">
+    <td>יתרת פתיחה</td>
+    ${cols.map((_, idx) => renderCell(idx, 'opening')).join('')}
+  </tr>`;
+
+  htmlRows += `<tr class="budget-sec-row"><td colspan="${totalCols}">הכנסות / משכורת</td></tr>`;
+  if(!incItems.length) {
+    htmlRows += `<tr><td class="muted" colspan="${totalCols}">לא נוספו מדדי הכנסה/משכורת</td></tr>`;
+  } else {
+    incItems.forEach(it => {
+      htmlRows += `<tr>
+        <td>
+          <span>${esc(it.label)}</span>
+          <button type="button" onclick="deleteBudgetMatrixItem('${it.id}')" style="background:transparent;color:#b33;padding:0 4px;font-size:11px" title="מחק מדד">✕</button>
+        </td>
+        ${cols.map((_, idx) => renderCell(idx, 'item', it)).join('')}
+      </tr>`;
+    });
+  }
+  htmlRows += `<tr class="budget-sub-row">
+    <td>סה״כ הכנסות</td>
+    ${cols.map((_, idx) => renderCell(idx, 'subtotal_inc')).join('')}
+  </tr>`;
+
+  htmlRows += `<tr class="budget-sec-row"><td colspan="${totalCols}">הוצאות / חשבונות</td></tr>`;
+  if(!expItems.length) {
+    htmlRows += `<tr><td class="muted" colspan="${totalCols}">לא נוספו מדדי הוצאות/חשבונות (למשל משכנתא, חשבונות)</td></tr>`;
+  } else {
+    expItems.forEach(it => {
+      htmlRows += `<tr>
+        <td>
+          <span>${esc(it.label)}</span>
+          <button type="button" onclick="deleteBudgetMatrixItem('${it.id}')" style="background:transparent;color:#b33;padding:0 4px;font-size:11px" title="מחק מדד">✕</button>
+        </td>
+        ${cols.map((_, idx) => renderCell(idx, 'item', it)).join('')}
+      </tr>`;
+    });
+  }
+  htmlRows += `<tr class="budget-sub-row">
+    <td>סה״כ הוצאות</td>
+    ${cols.map((_, idx) => renderCell(idx, 'subtotal_exp')).join('')}
+  </tr>`;
+
+  htmlRows += `<tr class="budget-sec-row"><td colspan="${totalCols}">חסכונות / השקעות</td></tr>`;
+  if(!savItems.length) {
+    htmlRows += `<tr><td class="muted" colspan="${totalCols}">לא נוספו מדדי חיסכון/השקעה</td></tr>`;
+  } else {
+    savItems.forEach(it => {
+      htmlRows += `<tr>
+        <td>
+          <span>${esc(it.label)}</span>
+          <button type="button" onclick="deleteBudgetMatrixItem('${it.id}')" style="background:transparent;color:#b33;padding:0 4px;font-size:11px" title="מחק מדד">✕</button>
+        </td>
+        ${cols.map((_, idx) => renderCell(idx, 'item', it)).join('')}
+      </tr>`;
+    });
+  }
+  htmlRows += `<tr class="budget-sub-row">
+    <td>סה״כ חסכונות והשקעות</td>
+    ${cols.map((_, idx) => renderCell(idx, 'subtotal_sav')).join('')}
+  </tr>`;
+
+  htmlRows += `<tr class="budget-sec-row"><td colspan="${totalCols}">שונות</td></tr>`;
+  if(!miscItems.length) {
+    htmlRows += `<tr><td class="muted" colspan="${totalCols}">לא נוספו מדדי שונות</td></tr>`;
+  } else {
+    miscItems.forEach(it => {
+      htmlRows += `<tr>
+        <td>
+          <span>${esc(it.label)}</span>
+          <button type="button" onclick="deleteBudgetMatrixItem('${it.id}')" style="background:transparent;color:#b33;padding:0 4px;font-size:11px" title="מחק מדד">✕</button>
+        </td>
+        ${cols.map((_, idx) => renderCell(idx, 'item', it)).join('')}
+      </tr>`;
+    });
+  }
+  htmlRows += `<tr class="budget-sub-row">
+    <td>סה״כ שונות</td>
+    ${cols.map((_, idx) => renderCell(idx, 'subtotal_misc')).join('')}
+  </tr>`;
+
+  htmlRows += `<tr>
+    <td><strong>איזון ידני (+/-)</strong> <span class="muted" style="font-size:11px">(בנוכחי בלבד)</span></td>
+    ${cols.map((_, idx) => renderCell(idx, 'manual_adj')).join('')}
+  </tr>`;
+
+  htmlRows += `<tr class="summary-row-avg">
+    <td>יתרה חדשה (יתרת סגירה)</td>
+    ${cols.map((_, idx) => renderCell(idx, 'closing')).join('')}
+  </tr>`;
+
+  bodyEl.innerHTML = htmlRows;
+}
+
+function updateReportYears(){
+  let sel = document.getElementById('reportYear');
+  let selInv = document.getElementById('investYear');
+  let selFix = document.getElementById('fixedAvgYear');
+  let selBud = document.getElementById('budgetYearSelect');
+  let cur = sel ? sel.value : null;
+  let curInv = selInv ? selInv.value : null;
+  let curFix = selFix ? selFix.value : null;
+  let curBud = selBud ? selBud.value : null;
+  let curYear = new Date().getFullYear();
+  let yearsSet = new Set([curYear, 2025, 2026, 2027, 2028, 2029, 2030]);
+  state.transactions.forEach(t => { if(t.date){ let y = parseInt(t.date.slice(0,4)); if(!isNaN(y)) yearsSet.add(y); } });
+  let sortedYears = Array.from(yearsSet).sort((a,b)=>b-a);
+  let optionsHtml = sortedYears.map(y=>`<option value="${y}">${y}</option>`).join('');
+  if(sel) { sel.innerHTML = optionsHtml; sel.value = cur || String(curYear); }
+  if(selInv) { selInv.innerHTML = optionsHtml; selInv.value = curInv || String(curYear); }
+  if(selFix) { selFix.innerHTML = optionsHtml; selFix.value = curFix || String(curYear); }
+  if(selBud) { selBud.innerHTML = optionsHtml; selBud.value = curBud || String(curYear); }
+}
+
+function renderReports(){
+  let y = document.getElementById('reportYear')?.value || String(new Date().getFullYear());
+  let all = state.transactions.filter(x=>(x.date||'').startsWith(y));
+  let inc = sums(all,'הכנסה') + sums(all,'משיכה מחיסכון') + sums(all,'משיכה מהשקעה') + sums(all,'העברה נכנסת');
+  let out = sums(all,'הוצאה') + sums(all,'העברה');
+  let sav = sums(all,'חיסכון') + sums(all,'השקעה');
+  
+  if(document.getElementById('yearIn')) document.getElementById('yearIn').textContent = money(inc);
+  if(document.getElementById('yearOut')) document.getElementById('yearOut').textContent = money(out);
+  if(document.getElementById('yearSave')) document.getElementById('yearSave').textContent = money(sav);
+  if(document.getElementById('yearAvg')) document.getElementById('yearAvg').textContent = money(out/12);
+  
+  if(document.getElementById('yearRows')) {
+    document.getElementById('yearRows').innerHTML = months.map((m,i)=>{
+      let a = monthData(`${y}-${String(i+1).padStart(2,'0')}`);
+      let mInc = sums(a,'הכנסה') + sums(a,'משיכה מחיסכון') + sums(a,'משיכה מהשקעה') + sums(a,'העברה נכנסת');
+      let mOut = sums(a,'הוצאה') + sums(a,'העברה');
+      let mSav = sums(a,'חיסכון') + sums(a,'השקעה');
+      return `<tr><td>${m}</td><td>${money(mInc)}</td><td>${money(mOut)}</td><td>${money(mSav)}</td><td>${money(mInc - mOut - mSav)}</td></tr>`;
+    }).join('');
+  }
+}
+
+
+function getVisibleCreditYMs() {
+  const creds = state.transactions.filter(t => t.account === 'אשראי');
+  const curYM = getCurYM();
+  const byMonth = {};
+  creds.forEach(t => {
+    const ym = (t.date || '').slice(0, 7) || 'ללא-תאריך';
+    if(!byMonth[ym]) byMonth[ym] = [];
+    byMonth[ym].push(t);
+  });
+  return Object.keys(byMonth)
+    .filter(ym => {
+      if(ym <= curYM) return true;
+      // בחודשים עתידיים הצג רק אם יש עסקת אשראי אמיתית (לא הוראת קבע מנוטרלת אוטומטית) או הוראת קבע שהופעלה ידנית
+      return byMonth[ym].some(t => !t.standingOrderId || !t.disabled);
+    })
+    .sort((a, b) => b.localeCompare(a));
+}
+
+function toggleAllCreditMonths() {
+  const visibleYMs = getVisibleCreditYMs();
+  const allKeys = [];
+  visibleYMs.forEach(ym => {
+    allKeys.push(`${ym}|||שלי`);
+    allKeys.push(`${ym}|||יפית`);
+  });
+  if(openCreditMonths.size >= allKeys.length && allKeys.length > 0) {
+    openCreditMonths.clear();
+  } else {
+    allKeys.forEach(k => openCreditMonths.add(k));
+  }
+  renderCreditTab();
+}
+
+function toggleCreditMonth(key) {
+  if(openCreditMonths.has(key)) openCreditMonths.delete(key);
+  else openCreditMonths.add(key);
+  renderCreditTab();
+}
+
+function formatYMHebrew(ym) {
+  if(!ym || ym.length < 7) return ym || 'ללא תאריך';
+  let parts = ym.split('-');
+  let y = parts[0];
+  let mIdx = parseInt(parts[1], 10) - 1;
+  return `${months[mIdx] || parts[1]} ${y}`;
+}
+
+function renderCreditTab() {
+  let container = document.getElementById('creditMonthlyContainer');
+  if(!container) return;
+  let creds = state.transactions.filter(t => t.account === 'אשראי');
+  let sortedYMs = getVisibleCreditYMs();
+  if(!sortedYMs.length) {
+    container.innerHTML = '<div class="card muted">אין עסקאות אשראי להצגה. לחץ על "＋ עסקת אשראי חדשה" כדי להוסיף.</div>';
+    return;
+  }
+
+  let byMonth = {};
+  creds.forEach(t => {
+    let ym = (t.date || '').slice(0, 7) || 'ללא-תאריך';
+    if(!byMonth[ym]) byMonth[ym] = [];
+    byMonth[ym].push(t);
+  });
+
+  const cardOwners = ['שלי', 'יפית'];
+
+  container.innerHTML = sortedYMs.map(ym => {
+    let monthList = byMonth[ym] || [];
+
+    return cardOwners.map(owner => {
+      let locked = isCreditCardMonthLocked(ym, owner);
+      let ownerList = monthList.filter(t => (t.person || 'שלי') === owner);
+      let totOwner = getAccountTotals(ownerList, owner).credit;
+      let rowKey = `${ym}|||${owner}`;
+      let isOpen = openCreditMonths.has(rowKey) || openCreditMonths.has(ym);
+
+      return `
+        <div class="credit-month-card">
+          <div class="credit-month-header" onclick="toggleCreditMonth('${rowKey}')">
+            <div class="credit-month-title">
+              <span>${isOpen ? '▼' : '◀'}</span>
+              <span>📅 ${formatYMHebrew(ym)}</span>
+              <span class="pill" style="background:#e0e7ff;color:#1e3a8a;font-weight:800">👤 כרטיס ${owner}</span>
+              <span class="pill">${ownerList.length} תנועות</span>
+              ${locked ? '<span class="pill" style="background:#fee2e2;color:#991b1b">🔒 נעול</span>' : ''}
+            </div>
+            <div class="credit-month-totals" style="gap:14px">
+              <span>סה״כ לחיוב (${owner}): <strong class="expense" style="font-size:17px">${money(totOwner)}</strong></span>
+              <button type="button" class="lock-btn ${locked ? 'locked' : ''}" onclick="event.stopPropagation(); toggleLockCreditCardMonth('${ym}', '${owner}')">${locked ? '🔒 שחרר נעילה' : '🔓 נעל חודש'}</button>
+            </div>
+          </div>
+          <div class="credit-month-body ${isOpen ? '' : 'hidden'}">
+            <div class="table-wrap" style="margin-top:12px;background:var(--card)">
+              <table>
+                <thead><tr><th>תאריך חיוב</th><th>סוג</th><th>קטגוריה</th><th>תיאור והערות</th><th>בעל כרטיס</th><th>סכום</th><th>פעולות</th></tr></thead>
+                <tbody>${txTable(ownerList, true, true, true)}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }).join('');
+}
+
+function renderExtras() {
+  let changed = false;
+  state.transactions.forEach((t, i) => { if(!t.orderNum) { t.orderNum = Date.now() - i; changed = true; } });
+  if(changed) localStorage.setItem('familyBudgetV1', JSON.stringify(state));
+
+  // Credit
+  renderCreditTab();
+  
+  // Savings (includes 2026 opening balances)
+  let savs = state.transactions.filter(t => getEffectiveType(t) === 'חיסכון' && isBankTx(t));
+  let openSavList = getOpeningAssetsByKind('חיסכון', '2026-01');
+  let openSavTotal = openSavList.reduce((s, a) => s + Number(a.amount || 0), 0);
+  let totalSavNet = openSavTotal + sums(savs, 'חיסכון') - sums(savs, 'משיכה מחיסכון');
+  
+  let savCats = {};
+  let savCatPersons = {};
+  
+  openSavList.forEach(a => {
+    let amt = Number(a.amount || 0);
+    let cat = a.category || 'אחר';
+    let person = a.person || 'משותף';
+    savCats[cat] = (savCats[cat] || 0) + amt;
+    let key = `${cat}|||${person}`;
+    savCatPersons[key] = (savCatPersons[key] || 0) + amt;
+  });
+
+  savs.forEach(s => { 
+    if(!s.disabled) {
+      let amt = Number(s.amount || 0);
+      if(getEffectiveDirection(s) === 'withdraw') amt = -amt;
+      
+      let cat = s.category || 'אחר';
+      let person = s.person || 'משותף';
+      
+      savCats[cat] = (savCats[cat] || 0) + amt;
+      
+      let key = `${cat}|||${person}`;
+      savCatPersons[key] = (savCatPersons[key] || 0) + amt;
+    }
+  });
+
+  // Row 1: Total savings + Category totals (only non-zero balances)
+  let sSumEl = document.getElementById('savingsSummaryCards');
+  if(sSumEl) {
+    let cardsHtml = `<div class="card" style="border-color:var(--blue)"><div class="metric-label">סה״כ חסכונות נטו</div><div class="metric blue">${money(totalSavNet)}</div></div>`;
+    Object.entries(savCats)
+      .filter(([c, a]) => Math.abs(a) > 0.009)
+      .sort((a, b) => a[0].localeCompare(b[0], 'he'))
+      .forEach(([c, a]) => {
+        cardsHtml += `<div class="card"><div class="metric-label">סה״כ ${esc(c)}</div><div class="metric">${money(a)}</div></div>`;
+      });
+    sSumEl.innerHTML = cardsHtml;
+  }
+
+  // Row 2: Individual savings by Category + Person (only non-zero balances)
+  let sAccEl = document.getElementById('savingsAccountCards');
+  if(sAccEl) {
+    let accHtml = Object.entries(savCatPersons)
+      .filter(([key, a]) => Math.abs(a) > 0.009)
+      .sort((a, b) => a[0].localeCompare(b[0], 'he'))
+      .map(([key, a]) => {
+        let [c, p] = key.split('|||');
+        return `<div class="card"><div class="metric-label">${esc(c)} – ${esc(p)}</div><div class="metric">${money(a)}</div></div>`;
+      }).join('');
+    sAccEl.innerHTML = accHtml || '<div class="muted">אין יתרות בחסכונות להצגה</div>';
+  }
+
+  let sRowsEl = document.getElementById('savingsRows');
+  if(sRowsEl) sRowsEl.innerHTML = txTable(savs, true);
+
+  // Investments (includes 2026 opening balances)
+  let invYear = document.getElementById('investYear')?.value || String(new Date().getFullYear());
+  let invs = state.transactions.filter(t => getEffectiveType(t) === 'השקעה' && isBankTx(t));
+  let openInvList = getOpeningAssetsByKind('השקעה', `${invYear}-01`);
+  let openInvTotal = openInvList.reduce((s, a) => s + Number(a.amount || 0), 0);
+  let invsYear = invs.filter(t => (t.date||'').startsWith(invYear));
+  let yInvEl = document.getElementById('yearInvestAmt');
+  if(yInvEl) yInvEl.textContent = money(openInvTotal + sums(invsYear, 'השקעה') - sums(invsYear, 'משיכה מהשקעה'));
+  
+  let invCats = {};
+  let invCatPersons = {};
+  openInvList.forEach(a => {
+    let amt = Number(a.amount || 0);
+    let cat = a.category || 'אחר';
+    let person = a.person || 'משותף';
+    invCats[cat] = (invCats[cat] || 0) + amt;
+    let key = `${cat}|||${person}`;
+    invCatPersons[key] = (invCatPersons[key] || 0) + amt;
+  });
+  invs.forEach(s => { 
+    if(!s.disabled) {
+      let amt = Number(s.amount || 0);
+      if(getEffectiveDirection(s) === 'withdraw') amt = -amt;
+      let cat = s.category || 'אחר';
+      let person = s.person || 'משותף';
+      invCats[cat] = (invCats[cat] || 0) + amt;
+      let key = `${cat}|||${person}`;
+      invCatPersons[key] = (invCatPersons[key] || 0) + amt;
+    }
+  });
+  let iCatEl = document.getElementById('investCategoryCards');
+  if(iCatEl) {
+    let invCardsHtml = Object.entries(invCats)
+      .filter(([c, a]) => Math.abs(a) > 0.009)
+      .sort((a, b) => a[0].localeCompare(b[0], 'he'))
+      .map(([c, a]) => `<div class="card"><div class="metric-label">סה״כ ${esc(c)}</div><div class="metric">${money(a)}</div></div>`).join('');
+    let invPersonHtml = Object.entries(invCatPersons)
+      .filter(([key, a]) => Math.abs(a) > 0.009)
+      .sort((a, b) => a[0].localeCompare(b[0], 'he'))
+      .map(([key, a]) => {
+        let [c, p] = key.split('|||');
+        return `<div class="card"><div class="metric-label">${esc(c)} – ${esc(p)}</div><div class="metric">${money(a)}</div></div>`;
+      }).join('');
+    iCatEl.innerHTML = invCardsHtml + invPersonHtml;
+  }
+  let iRowsEl = document.getElementById('investRows');
+  if(iRowsEl) iRowsEl.innerHTML = txTable(invs, true);
+}
+
+function renderAll() {
+  syncStandingOrders();
+  let curYM = getCurYM();
+  let dm = document.getElementById('dashMonth');
+  let tmp = document.getElementById('txMonthPick');
+  if(dm && !dm.value) dm.value = curYM;
+  if(tmp && !tmp.value) tmp.value = curYM;
+  
+  let tb = document.getElementById('themeBtn');
+  if(tb) tb.textContent = state.theme === 'dark' ? 'עבור למצב יום ☀️' : 'עבור למצב לילה 🌙';
+  
+  let meInp = document.getElementById('initBalMe');
+  let yafitInp = document.getElementById('initBalYafit');
+  let cdMe = document.getElementById('creditDayMe');
+  let cdYafit = document.getElementById('creditDayYafit');
+  
+  if(meInp && document.activeElement !== meInp) meInp.value = state.initialBalanceMe || '';
+  if(yafitInp && document.activeElement !== yafitInp) yafitInp.value = state.initialBalanceYafit || '';
+  if(cdMe && document.activeElement !== cdMe) cdMe.value = state.creditDayMe || 10;
+  if(cdYafit && document.activeElement !== cdYafit) cdYafit.value = state.creditDayYafit || 10;
+  
+  renderOpeningAssetSelect();
+  renderOpeningAssetsTable();
+  updateReportYears();
+  renderDashboard();
+  renderTransactions();
+  renderFixed();
+  renderBudget();
+  renderReports();
+  renderExtras();
+}
+
+// Events
+['dashMonth','txMonthPick','budgetYearSelect','budgetOwnerSelect'].forEach(id=>{ let el=document.getElementById(id); if(el) el.addEventListener('change', renderAll); });
+['searchTx','filterType','filterMonthMode'].forEach(id=>{ let el=document.getElementById(id); if(el) { el.addEventListener('input', renderTransactions); el.addEventListener('change', renderTransactions); } });
+let ry = document.getElementById('reportYear'); if(ry) ry.onchange = renderReports;
+let iy = document.getElementById('investYear'); if(iy) iy.onchange = renderExtras;
+let fy = document.getElementById('fixedAvgYear'); if(fy) fy.onchange = renderFixed;
+document.querySelectorAll('#txAccountBar button').forEach(b => b.onclick = () => {
+  txAccountFilter = b.dataset.txPerson || 'הכול';
+  currentPerson = txAccountFilter;
+  document.querySelectorAll('#txAccountBar button').forEach(x => x.classList.toggle('active', x===b));
+  renderTransactions();
+});
+
+// Backup & Restore (JSON)
+function downloadBackup(){
+  let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download='family-budget-backup.json'; a.click();
+}
+document.getElementById('backupFile').onchange=async e => {
+  let f=e.target.files[0]; if(!f) return;
+  try{ state=JSON.parse(await f.text()); save(); alert('הגיבוי שוחזר בהצלחה'); } catch{ alert('קובץ גיבוי לא תקין'); }
+  e.target.value = '';
+};
+
+// Initial Render
+renderAll();
+</script>
+</body>
+</html>
